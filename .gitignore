@@ -1,0 +1,54 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+.next/
+dist/
+build/
+coverage/
+
+# Java / Spring
+target/
+*.class
+*.jar
+*.war
+*.ear
+.gradle/
+build/
+
+# Maven wrapper logs / temp
+.mvn/wrapper/maven-wrapper.jar
+
+# Generated
+out/
+
+# Mac / Linux temp
+*.swp
+*.swo
+
+# Test reports
+reports/
+surefire-reports/
+
+# Misc
+.tmp/
+temp/s
