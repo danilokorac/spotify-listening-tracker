@@ -1,0 +1,17 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: spotify-listening-tracker-db
+    environment:
+      POSTGRES_DB: spotify_listening_tracker
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - spotify_listening_tracker_data:/var/lib/postgresql/data
+
+volumes:
+  spotify_listening_tracker_data:
