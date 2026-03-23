@@ -1,5 +1,36 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap");
 
+:root,
+[data-theme="green"] {
+  --accent: #1db954;
+  --accent-hover: #1ed760;
+  --accent-dark: #158a3e;
+  --accent-fg: #000;
+  --accent-10: rgba(29, 185, 84, 0.1);
+  --accent-20: rgba(29, 185, 84, 0.2);
+  --accent-25: rgba(29, 185, 84, 0.25);
+  --accent-06: rgba(29, 185, 84, 0.06);
+  --bg-base: #050505;
+  --bg-gradient-top: #0d1a12;
+  --bg-card: #181818;
+  --bg-card-end: #0f0f0f;
+}
+
+[data-theme="purple"] {
+  --accent: #6d28d9;
+  --accent-hover: #7c3aed;
+  --accent-dark: #4c1d95;
+  --accent-fg: #fff;
+  --accent-10: rgba(109, 40, 217, 0.1);
+  --accent-20: rgba(109, 40, 217, 0.2);
+  --accent-25: rgba(109, 40, 217, 0.25);
+  --accent-06: rgba(109, 40, 217, 0.06);
+  --bg-base: #050505;
+  --bg-gradient-top: #0d0818;
+  --bg-card: #130f1a;
+  --bg-card-end: #0d0b14;
+}
+
 *,
 *::before,
 *::after {

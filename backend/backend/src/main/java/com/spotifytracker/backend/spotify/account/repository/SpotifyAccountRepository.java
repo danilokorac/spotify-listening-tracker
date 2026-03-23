@@ -7,5 +7,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface SpotifyAccountRepository extends JpaRepository<SpotifyAccount, UUID> {
 
-    Optional<SpotifyAccount> findBySpotifyUserId(String spotifyUserId);
+  Optional<SpotifyAccount> findBySpotifyUserId(String spotifyUserId);
 }

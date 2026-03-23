@@ -4,10 +4,11 @@ import styles from "./TopTracks.module.scss";
 
 interface Props {
   accountUuid: string;
+  limit?: number;
 }
 
-export const TopTracks = ({ accountUuid }: Props) => {
-  const { data } = useTopTracksQuery(accountUuid, 5);
+export const TopTracks = ({ accountUuid, limit = 5 }: Props) => {
+  const { data } = useTopTracksQuery(accountUuid, limit);
 
   return (
     <Card>

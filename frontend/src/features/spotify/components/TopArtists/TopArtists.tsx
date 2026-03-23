@@ -4,10 +4,11 @@ import styles from "./TopArtists.module.scss";
 
 interface Props {
   accountUuid: string;
+  limit?: number;
 }
 
-export const TopArtists = ({ accountUuid }: Props) => {
-  const { data } = useTopArtistsQuery(accountUuid, 5);
+export const TopArtists = ({ accountUuid, limit = 5 }: Props) => {
+  const { data } = useTopArtistsQuery(accountUuid, limit);
 
   return (
     <Card>

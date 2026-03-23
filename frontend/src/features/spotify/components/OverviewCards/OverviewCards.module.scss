@@ -27,8 +27,8 @@
   width: 26px;
   height: 26px;
   border-radius: 8px;
-  background: rgba(29, 185, 84, 0.1);
-  color: #1db954;
+  background: var(--accent-10);
+  color: var(--accent);
   flex-shrink: 0;
 }
 
@@ -37,7 +37,11 @@
   font-weight: 900;
   line-height: 1;
   letter-spacing: -2px;
-  background: linear-gradient(135deg, #1db954 0%, #1ed760 100%);
+  background: linear-gradient(
+    135deg,
+    var(--accent) 0%,
+    var(--accent-hover) 100%
+  );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

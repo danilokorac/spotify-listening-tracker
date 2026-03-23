@@ -12,6 +12,18 @@
   }
 }
 
+.headerLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.summaryInline {
+  font-size: 11px;
+  color: #444;
+  letter-spacing: 0.1px;
+}
+
 .buttons {
   display: flex;
   gap: 3px;
@@ -43,11 +55,73 @@
 }
 
 .active {
-  background: #1db954;
-  color: #000;
+  background: var(--accent);
+  color: var(--accent-fg);
 
   &:hover {
-    background: #1ed760;
-    color: #000;
+    background: var(--accent-hover);
+    color: var(--accent-fg);
   }
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.statLabel {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #444;
+}
+
+.statValue {
+  font-size: 15px;
+  font-weight: 700;
+  color: #eaeaea;
+  letter-spacing: -0.3px;
+}
+
+.statSub {
+  font-size: 11px;
+  color: #555;
+}
+
+.changeUp {
+  color: var(--accent);
+}
+
+.changeDown {
+  color: #e74c3c;
+}
+
+.changeNone {
+  font-size: 12px;
+  font-weight: 500;
+  color: #444;
+  letter-spacing: 0;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 200px;
+  font-size: 13px;
+  color: #444;
+  letter-spacing: 0.3px;
 }

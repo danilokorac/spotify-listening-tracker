@@ -68,6 +68,11 @@
 			<artifactId>spring-boot-starter-webmvc-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<dependency>
+      <groupId>io.github.cdimascio</groupId>
+      <artifactId>java-dotenv</artifactId>
+      <version>5.2.2</version>
+    </dependency>
 	</dependencies>
 
 	<build>
@@ -96,6 +101,35 @@
 					</excludes>
 				</configuration>
 			</plugin>
+			<plugin>
+            <groupId>com.diffplug.spotless</groupId>
+            <artifactId>spotless-maven-plugin</artifactId>
+            <version>2.43.0</version>
+
+            <configuration>
+                <java>
+                    <!-- Use Google Java Format -->
+                    <googleJavaFormat />
+                    
+                    <!-- Optional: remove unused imports -->
+                    <removeUnusedImports />
+
+                    <!-- Optional: trim trailing whitespace -->
+                    <trimTrailingWhitespace />
+
+                    <!-- Optional: end file with newline -->
+                    <endWithNewline />
+                </java>
+            </configuration>
+
+            <executions>
+                <execution>
+                    <goals>
+                        <goal>apply</goal>
+                    </goals>
+                </execution>
+            </executions>
+        </plugin>
 		</plugins>
 	</build>
 
