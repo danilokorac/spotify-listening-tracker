@@ -61,3 +61,27 @@
   font-size: 14px;
   color: #d4d4d4;
 }
+
+.link {
+  text-decoration: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--accent-hover);
+      outline-offset: -2px;
+    }
+  }
+}
+
+.tile:has(.link:hover) {
+  border-color: rgba(255, 255, 255, 0.3);
+}

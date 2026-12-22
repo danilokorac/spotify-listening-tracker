@@ -1,6 +1,24 @@
-.title {
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   margin-bottom: 12px;
-  font-size: 17px;
+
+  h3 {
+    font-size: 17px;
+  }
+}
+
+.showAll {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--text);
+    text-decoration: underline;
+  }
 }
 
 .empty {
@@ -16,7 +34,8 @@
 
 .item {
   display: grid;
-  grid-template-columns: 16px 48px minmax(0, 1fr) auto;
+  position: relative;
+  grid-template-columns: 24px 48px minmax(0, 1fr) auto;
   align-items: center;
   gap: 14px;
   padding: 10px 0;
@@ -51,6 +70,30 @@
   font-size: 15px;
   font-weight: 600;
   color: var(--text);
+}
+
+.link {
+  text-decoration: none;
+
+  // the whole row is clickable
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 8px;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:focus-visible {
+    outline: none;
+
+    &::after {
+      outline: 2px solid var(--accent-hover);
+    }
+  }
 }
 
 .detail {

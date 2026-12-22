@@ -1,13 +1,11 @@
 import clsx from "clsx";
-import type { ReactNode } from "react";
-import type { IconType } from "react-icons";
 import {
   PiCalendarBold,
   PiClockBold,
   PiPlayBold,
   PiUsersBold,
 } from "react-icons/pi";
-import { Card } from "components/Card/Card";
+import { StatGrid, type Stat } from "components/StatGrid/StatGrid";
 import { formatMinutes } from "utils/formatMinutes";
 import type { OverviewResponse } from "../../api/getOverview";
 import type { StatsPeriod } from "../../api/statsPeriod";
@@ -16,13 +14,6 @@ import styles from "./OverviewCards.module.scss";
 interface Props {
   overview: OverviewResponse;
   period: StatsPeriod;
-}
-
-interface StatCard {
-  label: string;
-  value: string;
-  detail: ReactNode;
-  Icon: IconType;
 }
 
 const Change = ({
@@ -47,7 +38,7 @@ const Change = ({
 };
 
 export const OverviewCards = ({ overview, period }: Props) => {
-  const cards: StatCard[] = [
+  const stats: Stat[] = [
     {
       label: "Listening time",
       value: formatMinutes(overview.totalMinutes),
@@ -79,20 +70,5 @@ export const OverviewCards = ({ overview, period }: Props) => {
     },
   ];
 
-  return (
-    <div className={styles.grid}>
-      {cards.map(({ label, value, detail, Icon }) => (
-        <Card key={label}>
-          <div className={styles.header}>
-            <span className={styles.label}>{label}</span>
-            <span className={styles.icon}>
-              <Icon size={16} aria-hidden />
-            </span>
-          </div>
-          <div className={styles.value}>{value}</div>
-          <div className={styles.detail}>{detail}</div>
-        </Card>
-      ))}
-    </div>
-  );
+  return <StatGrid stats={stats} />;
 };

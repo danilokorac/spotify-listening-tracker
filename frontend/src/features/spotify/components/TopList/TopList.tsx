@@ -1,3 +1,5 @@
+import clsx from "clsx";
+import { Link } from "react-router-dom";
 import { Artwork } from "components/Artwork/Artwork";
 import { Card } from "components/Card/Card";
 import { Skeleton } from "components/Skeleton/Skeleton";
@@ -9,22 +11,31 @@ interface TopListItem {
   detail: string;
   imageUrl: string | null;
   playCount: number;
+  href?: string;
 }
 
 interface Props {
   title: string;
   variant: "track" | "artist";
   items?: TopListItem[];
+  showAllHref?: string;
 }
 
-export const TopList = ({ title, variant, items }: Props) => {
+export const TopList = ({ title, variant, items, showAllHref }: Props) => {
   if (!items) return <Skeleton height={400} />;
 
   const mostPlays = items[0]?.playCount ?? 1;
 
   return (
     <Card>
-      <h3 className={styles.title}>{title}</h3>
+      <div className={styles.header}>
+        <h3>{title}</h3>
+        {showAllHref && items.length > 0 && (
+          <Link to={showAllHref} className={styles.showAll}>
+            Show all
+          </Link>
+        )}
+      </div>
       {items.length === 0 ? (
         <p className={styles.empty}>No listening in this period.</p>
       ) : (
@@ -34,9 +45,19 @@ export const TopList = ({ title, variant, items }: Props) => {
               <span className={styles.rank}>{i + 1}</span>
               <Artwork src={item.imageUrl} size={48} variant={variant} />
               <div className={styles.info}>
-                <span className={styles.name} title={item.name}>
-                  {item.name}
-                </span>
+                {item.href ? (
+                  <Link
+                    to={item.href}
+                    className={clsx(styles.name, styles.link)}
+                    title={item.name}
+                  >
+                    {item.name}
+                  </Link>
+                ) : (
+                  <span className={styles.name} title={item.name}>
+                    {item.name}
+                  </span>
+                )}
                 <span className={styles.detail}>{item.detail}</span>
                 <span className={styles.track} aria-hidden>
                   <span

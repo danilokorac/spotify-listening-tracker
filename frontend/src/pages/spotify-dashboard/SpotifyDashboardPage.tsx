@@ -1,29 +1,25 @@
-import { useState } from "react";
 import { useOutletContext } from "react-router-dom";
 import { ErrorScreen } from "components/ErrorScreen/ErrorScreen";
 import { Page } from "components/Page/Page";
 import { SectionLabel } from "components/SectionLabel/SectionLabel";
-import { SegmentedControl } from "components/SegmentedControl/SegmentedControl";
 import { Skeleton } from "components/Skeleton/Skeleton";
 import type { SpotifyAccountResponse } from "features/spotify/api/getSpotifyAccount";
-import type { TimelineGroupBy } from "features/spotify/api/getTimeline";
-import {
-  GROUPINGS_BY_PERIOD,
-  PERIOD_OPTIONS,
-  type StatsPeriod,
-} from "features/spotify/api/statsPeriod";
 import { Highlights } from "features/spotify/components/Highlights/Highlights";
 import { HourlySection } from "features/spotify/components/HourlySection/HourlySection";
 import { OverviewCards } from "features/spotify/components/OverviewCards/OverviewCards";
 import { ProfileHeader } from "features/spotify/components/ProfileHeader/ProfileHeader";
 import { RecentlyPlayed } from "features/spotify/components/RecentlyPlayed/RecentlyPlayed";
-import { TimelineSection } from "features/spotify/components/Timeline/TimelineSection";
+import { PeriodControl } from "features/spotify/components/PeriodControl/PeriodControl";
+import { TimelineCard } from "features/spotify/components/Timeline/TimelineCard";
 import { TopArtists } from "features/spotify/components/TopArtists/TopArtists";
 import { TopTracks } from "features/spotify/components/TopTracks/TopTracks";
 import { useOverviewQuery } from "features/spotify/hooks/useOverviewQuery";
 import { useRecentPlaysQuery } from "features/spotify/hooks/useRecentPlaysQuery";
 import { useTopArtistsQuery } from "features/spotify/hooks/useTopArtistsQuery";
 import { useTopTracksQuery } from "features/spotify/hooks/useTopTracksQuery";
+import { useStatsPeriod } from "features/spotify/hooks/useStatsPeriod";
+import { useTimelineQuery } from "features/spotify/hooks/useTimelineQuery";
+import { topArtistsLink, topTracksLink } from "features/spotify/links";
 import styles from "./SpotifyDashboardPage.module.scss";
 
 const TOP_LIMIT = 5;
@@ -31,10 +27,7 @@ const RECENT_LIMIT = 20;
 
 export const SpotifyDashboardPage = () => {
   const account = useOutletContext<SpotifyAccountResponse>();
-  const [period, setPeriod] = useState<StatsPeriod>("ALL_TIME");
-  const [groupBy, setGroupBy] = useState<TimelineGroupBy>(
-    GROUPINGS_BY_PERIOD.ALL_TIME[0],
-  );
+  const { period, setPeriod, groupBy, setGroupBy } = useStatsPeriod();
 
   const overview = useOverviewQuery(period);
   const topTracks = useTopTracksQuery(period, TOP_LIMIT);
@@ -42,10 +35,7 @@ export const SpotifyDashboardPage = () => {
 
   const recentPlays = useRecentPlaysQuery(RECENT_LIMIT);
 
-  const changePeriod = (next: StatsPeriod) => {
-    setPeriod(next);
-    setGroupBy(GROUPINGS_BY_PERIOD[next][0]);
-  };
+  const timeline = useTimelineQuery(period, groupBy);
 
   if (overview.isError && !overview.data) {
     return <ErrorScreen onRetry={() => overview.refetch()} />;
@@ -59,12 +49,7 @@ export const SpotifyDashboardPage = () => {
       <ProfileHeader account={account} />
 
       <div className={styles.period}>
-        <SegmentedControl
-          label="Period"
-          options={PERIOD_OPTIONS}
-          value={period}
-          onChange={changePeriod}
-        />
+        <PeriodControl value={period} onChange={setPeriod} />
       </div>
 
       <main>
@@ -81,11 +66,23 @@ export const SpotifyDashboardPage = () => {
           <SectionLabel>Favourites</SectionLabel>
           <div className={styles.stack}>
             {topTrack && topArtist && (
-              <Highlights topTrack={topTrack} topArtist={topArtist} />
+              <Highlights
+                topTrack={topTrack}
+                topArtist={topArtist}
+                period={period}
+              />
             )}
             <div className={styles.grid}>
-              <TopTracks tracks={topTracks.data} />
-              <TopArtists artists={topArtists.data} />
+              <TopTracks
+                tracks={topTracks.data}
+                period={period}
+                showAllHref={topTracksLink(period)}
+              />
+              <TopArtists
+                artists={topArtists.data}
+                period={period}
+                showAllHref={topArtistsLink(period)}
+              />
             </div>
           </div>
         </section>
@@ -100,7 +97,8 @@ export const SpotifyDashboardPage = () => {
         <section className={styles.section}>
           <SectionLabel>Habits</SectionLabel>
           <div className={styles.stack}>
-            <TimelineSection
+            <TimelineCard
+              data={timeline.data}
               period={period}
               groupBy={groupBy}
               onGroupByChange={setGroupBy}

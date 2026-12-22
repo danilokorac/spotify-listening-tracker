@@ -98,6 +98,13 @@ public class TopListCalculator {
         .toList();
   }
 
+  public String artistImage(String artistId) {
+    return artistMetadataRepository
+        .findBySpotifyArtistId(artistId)
+        .map(SpotifyArtistMetadata::getImageUrl)
+        .orElse(null);
+  }
+
   private Map<String, String> findArtistImages(List<TopArtistDto> artists) {
     List<String> artistIds =
         artists.stream().map(TopArtistDto::spotifyArtistId).filter(Objects::nonNull).toList();

@@ -2,14 +2,14 @@ import { Card } from "components/Card/Card";
 import { SegmentedControl } from "components/SegmentedControl/SegmentedControl";
 import { Skeleton } from "components/Skeleton/Skeleton";
 import { formatMinutes } from "utils/formatMinutes";
-import type { TimelineGroupBy } from "../../api/getTimeline";
+import type { TimelineGroupBy, TimelineResponse } from "../../api/getTimeline";
 import { GROUPINGS_BY_PERIOD, type StatsPeriod } from "../../api/statsPeriod";
-import { useTimelineQuery } from "../../hooks/useTimelineQuery";
 import { ListeningBarChart } from "../ListeningBarChart/ListeningBarChart";
 import styles from "../ChartSection.module.scss";
 import { formatTimelineLabel, formatTooltipLabel } from "./timelineFormatters";
 
 interface Props {
+  data?: TimelineResponse;
   period: StatsPeriod;
   groupBy: TimelineGroupBy;
   onGroupByChange: (g: TimelineGroupBy) => void;
@@ -25,13 +25,12 @@ const GROUP_OPTIONS: Array<{ value: TimelineGroupBy; label: string }> = [
 const groupingOf = (label: string): TimelineGroupBy =>
   label.includes("W") ? "WEEK" : label.length === 7 ? "MONTH" : "DAY";
 
-export const TimelineSection = ({
+export const TimelineCard = ({
+  data,
   period,
   groupBy,
   onGroupByChange,
 }: Props) => {
-  const { data } = useTimelineQuery(period, groupBy);
-
   if (!data) return <Skeleton height={400} />;
 
   const options = GROUP_OPTIONS.filter(({ value }) =>

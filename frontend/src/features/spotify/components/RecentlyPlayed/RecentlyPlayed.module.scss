@@ -18,6 +18,10 @@
   flex-direction: column;
   color: inherit;
   text-decoration: none;
+
+  &:hover .name {
+    text-decoration: underline;
+  }
 }
 
 .name,
