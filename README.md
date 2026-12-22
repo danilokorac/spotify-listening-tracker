@@ -2,6 +2,8 @@
 
 A self-hosted dashboard that records what you play on Spotify and turns it into statistics: top artists and tracks, listening habits, a calendar with streaks and a Wrapped for any month, not only in December.
 
+**[Try the live demo](https://danilokorac.github.io/spotify-listening-tracker/)**: made-up music, no Spotify account needed.
+
 ![Dashboard with listening time, most played track and artist, and top lists](docs/screenshots/dashboard.png)
 
 Spotify only gives apps your last 50 plays. This app syncs them every 30 minutes and keeps them, so the history grows for as long as it runs.
