@@ -10,7 +10,6 @@ import styles from "../ChartSection.module.scss";
 import { formatTimelineLabel, formatTooltipLabel } from "./timelineFormatters";
 
 interface Props {
-  accountUuid: string;
   period: StatsPeriod;
   groupBy: TimelineGroupBy;
   onGroupByChange: (g: TimelineGroupBy) => void;
@@ -27,12 +26,11 @@ const groupingOf = (label: string): TimelineGroupBy =>
   label.includes("W") ? "WEEK" : label.length === 7 ? "MONTH" : "DAY";
 
 export const TimelineSection = ({
-  accountUuid,
   period,
   groupBy,
   onGroupByChange,
 }: Props) => {
-  const { data } = useTimelineQuery(accountUuid, period, groupBy);
+  const { data } = useTimelineQuery(period, groupBy);
 
   if (!data) return <Skeleton height={400} />;
 

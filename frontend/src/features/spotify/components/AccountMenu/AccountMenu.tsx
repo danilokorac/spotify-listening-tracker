@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
+import { useMutation } from "@tanstack/react-query";
 import clsx from "clsx";
 import type { Theme } from "app/providers/themeContext";
 import { useTheme } from "app/providers/themeContext";
 import type { SpotifyAccountResponse } from "../../api/getSpotifyAccount";
+import { signOut } from "../../api/session";
 import { useDisconnectSpotifyMutation } from "../../hooks/useDisconnectSpotifyMutation";
 import styles from "./AccountMenu.module.scss";
 
@@ -30,7 +32,11 @@ export const AccountMenu = ({ account }: Props) => {
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const { theme, setTheme } = useTheme();
-  const disconnect = useDisconnectSpotifyMutation(account.uuid);
+  const logOut = useMutation({
+    mutationFn: signOut,
+    onSuccess: () => window.location.assign("/"),
+  });
+  const disconnect = useDisconnectSpotifyMutation();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -107,7 +113,9 @@ export const AccountMenu = ({ account }: Props) => {
                   Stop tracking? Your history is kept and comes back when you
                   reconnect.
                 </p>
-                <div className={styles.confirmButtons}>
+                <div
+                  className={clsx(styles.menuButtons, styles.confirmButtons)}
+                >
                   <button
                     type="button"
                     className={styles.menuButton}
@@ -125,17 +133,29 @@ export const AccountMenu = ({ account }: Props) => {
                   </button>
                 </div>
                 {disconnect.isError && (
-                  <p className={styles.error}>Could not disconnect. Try again.</p>
+                  <p className={styles.error}>
+                    Could not disconnect. Try again.
+                  </p>
                 )}
               </>
             ) : (
-              <button
-                type="button"
-                className={clsx(styles.menuButton, styles.danger)}
-                onClick={() => setIsConfirming(true)}
-              >
-                Disconnect Spotify
-              </button>
+              <div className={styles.menuButtons}>
+                <button
+                  type="button"
+                  className={styles.menuButton}
+                  disabled={logOut.isPending}
+                  onClick={() => logOut.mutate()}
+                >
+                  Log out
+                </button>
+                <button
+                  type="button"
+                  className={clsx(styles.menuButton, styles.danger)}
+                  onClick={() => setIsConfirming(true)}
+                >
+                  Disconnect
+                </button>
+              </div>
             )}
           </div>
         </div>

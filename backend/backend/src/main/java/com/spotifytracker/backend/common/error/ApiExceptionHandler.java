@@ -1,5 +1,6 @@
 package com.spotifytracker.backend.common.error;
 
+import com.spotifytracker.backend.session.NotSignedInException;
 import com.spotifytracker.backend.spotify.account.service.SpotifyReconnectRequiredException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -15,6 +16,11 @@ public class ApiExceptionHandler {
   @ExceptionHandler(ResourceNotFoundException.class)
   public ProblemDetail handleNotFound(ResourceNotFoundException exception) {
     return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, exception.getMessage());
+  }
+
+  @ExceptionHandler(NotSignedInException.class)
+  public ProblemDetail handleNotSignedIn(NotSignedInException exception) {
+    return ProblemDetail.forStatusAndDetail(HttpStatus.UNAUTHORIZED, exception.getMessage());
   }
 
   @ExceptionHandler(SpotifyReconnectRequiredException.class)

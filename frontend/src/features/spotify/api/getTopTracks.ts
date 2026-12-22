@@ -10,11 +10,11 @@ export interface TopTrackResponse {
   totalMinutes: number;
 }
 
-export const getTopTracks = async (accountUuid: string, period: StatsPeriod, limit: number) => {
+export const getTopTracks = async (period: StatsPeriod, limit: number) => {
   const res = await api.get<TopTrackResponse[]>(
     "/api/spotify/stats/top-tracks",
     {
-      params: { accountUuid, period, limit },
+      params: { period, limit },
     },
   );
 

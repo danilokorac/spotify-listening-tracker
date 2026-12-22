@@ -3,15 +3,10 @@ import { getTopTracks } from "../api/getTopTracks";
 import type { StatsPeriod } from "../api/statsPeriod";
 import { artworkRefetchInterval } from "./artworkRefetchInterval";
 
-export const useTopTracksQuery = (
-  accountUuid: string,
-  period: StatsPeriod,
-  limit: number,
-) =>
+export const useTopTracksQuery = (period: StatsPeriod, limit: number) =>
   useQuery({
-    queryKey: ["spotify-top-tracks", accountUuid, period, limit],
-    queryFn: () => getTopTracks(accountUuid, period, limit),
-    enabled: !!accountUuid,
+    queryKey: ["spotify-top-tracks", period, limit],
+    queryFn: () => getTopTracks(period, limit),
     placeholderData: keepPreviousData,
     refetchInterval: artworkRefetchInterval,
   });

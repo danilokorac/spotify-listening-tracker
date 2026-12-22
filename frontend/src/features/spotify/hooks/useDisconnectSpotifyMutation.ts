@@ -1,12 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
-import { clearStoredAccount } from "../storage";
 import { disconnectSpotifyAccount } from "../api/disconnectSpotifyAccount";
 
-export const useDisconnectSpotifyMutation = (accountUuid: string) =>
+export const useDisconnectSpotifyMutation = () =>
   useMutation({
-    mutationFn: () => disconnectSpotifyAccount(accountUuid),
-    onSuccess: () => {
-      clearStoredAccount();
-      window.location.reload();
-    },
+    mutationFn: disconnectSpotifyAccount,
+    onSuccess: () => window.location.assign("/"),
   });

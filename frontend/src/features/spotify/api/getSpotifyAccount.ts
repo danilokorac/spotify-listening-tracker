@@ -10,12 +10,9 @@ export interface SpotifyAccountResponse {
   lastSyncedAt: string | null;
 }
 
-export const getSpotifyAccount = async (accountUuid: string) => {
+export const getSpotifyAccount = async () => {
   const response = await api.get<SpotifyAccountResponse>(
     "/api/spotify/account",
-    {
-      params: { accountUuid },
-    },
   );
 
   return response.data;

@@ -10,7 +10,7 @@ export const ConnectErrorPage = () => {
     <MessageScreen
       icon={<PiWarningCircleFill aria-hidden />}
       title="Spotify was not connected"
-      message="The connection was cancelled or Spotify refused it. Nothing was saved."
+      message="The connection was cancelled, refused or took too long. Please try again."
       action={<Button onClick={() => navigate("/")}>Back</Button>}
     />
   );

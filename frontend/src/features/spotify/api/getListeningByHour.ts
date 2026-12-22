@@ -22,10 +22,10 @@ export interface HourlyResponse {
   summary: HourlySummary;
 }
 
-export const getListeningByHour = async (accountUuid: string, period: StatsPeriod) => {
+export const getListeningByHour = async (period: StatsPeriod) => {
   const res = await api.get<HourlyResponse>(
     "/api/spotify/stats/listening-by-hour",
-    { params: { accountUuid, period } },
+    { params: { period } },
   );
   return res.data;
 };

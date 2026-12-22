@@ -20,7 +20,12 @@ export const Artwork = ({ src, size, variant }: Props) => {
       style={{ width: size, height: size }}
     >
       {src && src !== failedSrc ? (
-        <img src={src} alt="" loading="lazy" onError={() => setFailedSrc(src)} />
+        <img
+          src={src}
+          alt=""
+          loading="lazy"
+          onError={() => setFailedSrc(src)}
+        />
       ) : (
         <Placeholder size={size * 0.42} aria-hidden />
       )}

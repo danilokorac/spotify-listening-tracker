@@ -8,11 +8,11 @@ export interface TopArtistResponse {
   totalMinutes: number;
 }
 
-export const getTopArtists = async (accountUuid: string, period: StatsPeriod, limit: number) => {
+export const getTopArtists = async (period: StatsPeriod, limit: number) => {
   const res = await api.get<TopArtistResponse[]>(
     "/api/spotify/stats/top-artists",
     {
-      params: { accountUuid, period, limit },
+      params: { period, limit },
     },
   );
 

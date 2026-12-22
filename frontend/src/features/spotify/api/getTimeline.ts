@@ -23,12 +23,11 @@ export interface TimelineResponse {
 }
 
 export const getTimeline = async (
-  accountUuid: string,
   period: StatsPeriod,
   groupBy: TimelineGroupBy,
 ) => {
   const res = await api.get<TimelineResponse>("/api/spotify/stats/timeline", {
-    params: { accountUuid, period, groupBy },
+    params: { period, groupBy },
   });
 
   return res.data;

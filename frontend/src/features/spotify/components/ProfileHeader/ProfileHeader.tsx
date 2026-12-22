@@ -16,7 +16,7 @@ interface Props {
 }
 
 export const ProfileHeader = ({ account }: Props) => {
-  const sync = useSyncPlaybackMutation(account.uuid);
+  const sync = useSyncPlaybackMutation();
 
   const inserted = sync.data?.insertedCount;
   const needsReconnect = isReconnectRequired(sync.error);
@@ -24,13 +24,13 @@ export const ProfileHeader = ({ account }: Props) => {
     ? "Spotify access expired"
     : sync.isError
       ? "Sync failed. Please try again."
-    : inserted
-      ? `Added ${inserted} new ${inserted === 1 ? "play" : "plays"}`
-      : inserted === 0
-        ? "Already up to date"
-        : account.lastSyncedAt
-          ? `Synced ${dayjs(account.lastSyncedAt).fromNow()}`
-          : "Not synced yet";
+      : inserted
+        ? `Added ${inserted} new ${inserted === 1 ? "play" : "plays"}`
+        : inserted === 0
+          ? "Already up to date"
+          : account.lastSyncedAt
+            ? `Synced ${dayjs(account.lastSyncedAt).fromNow()}`
+            : "Not synced yet";
 
   return (
     <header className={styles.header}>

@@ -7,13 +7,9 @@ export interface SyncPlaybackResponse {
   syncedAt: string;
 }
 
-export const syncPlayback = async (accountUuid: string) => {
+export const syncPlayback = async () => {
   const response = await api.post<SyncPlaybackResponse>(
     "/api/spotify/playback/sync",
-    null,
-    {
-      params: { accountUuid },
-    },
   );
 
   return response.data;

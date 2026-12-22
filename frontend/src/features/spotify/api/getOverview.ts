@@ -10,9 +10,9 @@ export interface OverviewResponse {
   changePercent: number | null;
 }
 
-export const getOverview = async (accountUuid: string, period: StatsPeriod) => {
+export const getOverview = async (period: StatsPeriod) => {
   const res = await api.get<OverviewResponse>(`/api/spotify/stats/overview`, {
-    params: { accountUuid, period },
+    params: { period },
   });
   return res.data;
 };

@@ -6,12 +6,11 @@ import { ListeningBarChart } from "../ListeningBarChart/ListeningBarChart";
 import styles from "../ChartSection.module.scss";
 
 interface Props {
-  accountUuid: string;
   period: StatsPeriod;
 }
 
-export const HourlySection = ({ accountUuid, period }: Props) => {
-  const { data } = useListeningByHourQuery(accountUuid, period);
+export const HourlySection = ({ period }: Props) => {
+  const { data } = useListeningByHourQuery(period);
 
   if (!data) return <Skeleton height={340} />;
 

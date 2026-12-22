@@ -91,9 +91,12 @@
   color: var(--danger);
 }
 
-.confirmButtons {
+.menuButtons {
   display: flex;
   gap: 8px;
+}
+
+.confirmButtons {
   margin-top: 12px;
 }
 

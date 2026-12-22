@@ -1,5 +1,6 @@
 package com.spotifytracker.backend.spotify.auth.controller;
 
+import com.spotifytracker.backend.session.SessionService;
 import com.spotifytracker.backend.spotify.auth.config.AppProperties;
 import com.spotifytracker.backend.spotify.auth.dto.SpotifyAuthResultDto;
 import com.spotifytracker.backend.spotify.auth.service.SpotifyAuthService;
@@ -27,6 +28,7 @@ public class SpotifyAuthController {
   private final SpotifyAuthService spotifyAuthService;
   private final SpotifyOAuthStateService spotifyOAuthStateService;
   private final AppProperties appProperties;
+  private final SessionService sessionService;
   private final PlaybackSyncCoordinator syncCoordinator;
 
   @GetMapping("/login")
@@ -66,10 +68,8 @@ public class SpotifyAuthController {
 
     String redirectUrl =
         appProperties.getFrontendUrl()
-            + "/connect/success?accountUuid="
-            + result.accountUuid()
-            + "&displayName="
-            + encode(result.displayName());
+            + "/connect/success?code="
+            + sessionService.createLoginCode(result.accountUuid());
 
     response.sendRedirect(redirectUrl);
   }

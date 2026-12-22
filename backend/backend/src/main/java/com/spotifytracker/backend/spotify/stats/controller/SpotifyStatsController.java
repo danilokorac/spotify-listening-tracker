@@ -1,5 +1,6 @@
 package com.spotifytracker.backend.spotify.stats.controller;
 
+import com.spotifytracker.backend.session.CurrentAccount;
 import com.spotifytracker.backend.spotify.stats.dto.ListeningByHourResponseDto;
 import com.spotifytracker.backend.spotify.stats.dto.StatsOverviewDto;
 import com.spotifytracker.backend.spotify.stats.dto.StatsPeriod;
@@ -23,14 +24,14 @@ public class SpotifyStatsController {
 
   @GetMapping("/overview")
   public StatsOverviewDto getOverview(
-      @RequestParam UUID accountUuid,
+      @CurrentAccount UUID accountUuid,
       @RequestParam(defaultValue = "ALL_TIME") StatsPeriod period) {
     return statsService.getOverview(accountUuid, period);
   }
 
   @GetMapping("/top-tracks")
   public List<TopTrackDto> getTopTracks(
-      @RequestParam UUID accountUuid,
+      @CurrentAccount UUID accountUuid,
       @RequestParam(defaultValue = "ALL_TIME") StatsPeriod period,
       @RequestParam(defaultValue = "10") int limit) {
     return statsService.getTopTracks(accountUuid, period, limit);
@@ -38,7 +39,7 @@ public class SpotifyStatsController {
 
   @GetMapping("/top-artists")
   public List<TopArtistDto> getTopArtists(
-      @RequestParam UUID accountUuid,
+      @CurrentAccount UUID accountUuid,
       @RequestParam(defaultValue = "ALL_TIME") StatsPeriod period,
       @RequestParam(defaultValue = "10") int limit) {
     return statsService.getTopArtists(accountUuid, period, limit);
@@ -46,7 +47,7 @@ public class SpotifyStatsController {
 
   @GetMapping("/timeline")
   public TimelineResponseDto getTimeline(
-      @RequestParam UUID accountUuid,
+      @CurrentAccount UUID accountUuid,
       @RequestParam(defaultValue = "ALL_TIME") StatsPeriod period,
       @RequestParam(defaultValue = "DAY") TimelineGroupBy groupBy) {
     return statsService.getTimeline(accountUuid, period, groupBy);
@@ -56,13 +57,13 @@ public class SpotifyStatsController {
   // is deprecated/unreliable for many artists in the Web API.
   @GetMapping("/top-genres")
   public List<TopGenreDto> getTopGenres(
-      @RequestParam UUID accountUuid, @RequestParam(defaultValue = "10") int limit) {
+      @CurrentAccount UUID accountUuid, @RequestParam(defaultValue = "10") int limit) {
     return statsService.getTopGenres(accountUuid, limit);
   }
 
   @GetMapping("/listening-by-hour")
   public ListeningByHourResponseDto getListeningByHour(
-      @RequestParam UUID accountUuid,
+      @CurrentAccount UUID accountUuid,
       @RequestParam(defaultValue = "ALL_TIME") StatsPeriod period) {
     return statsService.getListeningByHour(accountUuid, period);
   }
