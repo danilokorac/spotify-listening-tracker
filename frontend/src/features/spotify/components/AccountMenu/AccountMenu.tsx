@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 import clsx from "clsx";
 import type { Theme } from "app/providers/themeContext";
 import { useTheme } from "app/providers/themeContext";
+import { isDemo } from "demo/demoMode";
 import type { SpotifyAccountResponse } from "../../api/getSpotifyAccount";
 import { signOut } from "../../api/session";
 import { useDisconnectSpotifyMutation } from "../../hooks/useDisconnectSpotifyMutation";
@@ -34,7 +35,7 @@ export const AccountMenu = ({ account }: Props) => {
   const { theme, setTheme } = useTheme();
   const logOut = useMutation({
     mutationFn: signOut,
-    onSuccess: () => window.location.assign("/"),
+    onSuccess: () => window.location.assign(import.meta.env.BASE_URL),
   });
   const disconnect = useDisconnectSpotifyMutation();
 
@@ -106,58 +107,60 @@ export const AccountMenu = ({ account }: Props) => {
             ))}
           </div>
 
-          <div className={styles.section}>
-            {isConfirming ? (
-              <>
-                <p className={styles.confirmText}>
-                  Stop tracking? Your history is kept and comes back when you
-                  reconnect.
-                </p>
-                <div
-                  className={clsx(styles.menuButtons, styles.confirmButtons)}
-                >
+          {!isDemo && (
+            <div className={styles.section}>
+              {isConfirming ? (
+                <>
+                  <p className={styles.confirmText}>
+                    Stop tracking? Your history is kept and comes back when you
+                    reconnect.
+                  </p>
+                  <div
+                    className={clsx(styles.menuButtons, styles.confirmButtons)}
+                  >
+                    <button
+                      type="button"
+                      className={styles.menuButton}
+                      onClick={() => setIsConfirming(false)}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className={clsx(styles.menuButton, styles.danger)}
+                      disabled={disconnect.isPending}
+                      onClick={() => disconnect.mutate()}
+                    >
+                      {disconnect.isPending ? "Disconnecting..." : "Disconnect"}
+                    </button>
+                  </div>
+                  {disconnect.isError && (
+                    <p className={styles.error}>
+                      Could not disconnect. Try again.
+                    </p>
+                  )}
+                </>
+              ) : (
+                <div className={styles.menuButtons}>
                   <button
                     type="button"
                     className={styles.menuButton}
-                    onClick={() => setIsConfirming(false)}
+                    disabled={logOut.isPending}
+                    onClick={() => logOut.mutate()}
                   >
-                    Cancel
+                    Log out
                   </button>
                   <button
                     type="button"
                     className={clsx(styles.menuButton, styles.danger)}
-                    disabled={disconnect.isPending}
-                    onClick={() => disconnect.mutate()}
+                    onClick={() => setIsConfirming(true)}
                   >
-                    {disconnect.isPending ? "Disconnecting..." : "Disconnect"}
+                    Disconnect
                   </button>
                 </div>
-                {disconnect.isError && (
-                  <p className={styles.error}>
-                    Could not disconnect. Try again.
-                  </p>
-                )}
-              </>
-            ) : (
-              <div className={styles.menuButtons}>
-                <button
-                  type="button"
-                  className={styles.menuButton}
-                  disabled={logOut.isPending}
-                  onClick={() => logOut.mutate()}
-                >
-                  Log out
-                </button>
-                <button
-                  type="button"
-                  className={clsx(styles.menuButton, styles.danger)}
-                  onClick={() => setIsConfirming(true)}
-                >
-                  Disconnect
-                </button>
-              </div>
-            )}
-          </div>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

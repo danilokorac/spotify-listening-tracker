@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { PiSpotifyLogoFill } from "react-icons/pi";
 import { Artwork } from "components/Artwork/Artwork";
+import { isDemo } from "demo/demoMode";
 import styles from "./DetailHero.module.scss";
 
 interface Props {
@@ -29,15 +30,17 @@ export const DetailHero = ({
     <div className={styles.text}>
       <h1>{title}</h1>
       <p>{subtitle}</p>
-      <a
-        href={`https://open.spotify.com/${variant}/${id}`}
-        target="_blank"
-        rel="noreferrer"
-        className={styles.spotify}
-      >
-        <PiSpotifyLogoFill size={18} aria-hidden />
-        Open in Spotify
-      </a>
+      {!isDemo && (
+        <a
+          href={`https://open.spotify.com/${variant}/${id}`}
+          target="_blank"
+          rel="noreferrer"
+          className={styles.spotify}
+        >
+          <PiSpotifyLogoFill size={18} aria-hidden />
+          Open in Spotify
+        </a>
+      )}
     </div>
   </header>
 );
