@@ -2,6 +2,7 @@ package com.spotifytracker.backend.spotify.stats.controller;
 
 import com.spotifytracker.backend.spotify.stats.dto.ListeningByHourResponseDto;
 import com.spotifytracker.backend.spotify.stats.dto.StatsOverviewDto;
+import com.spotifytracker.backend.spotify.stats.dto.StatsPeriod;
 import com.spotifytracker.backend.spotify.stats.dto.TimelineGroupBy;
 import com.spotifytracker.backend.spotify.stats.dto.TimelineResponseDto;
 import com.spotifytracker.backend.spotify.stats.dto.TopArtistDto;
@@ -21,26 +22,34 @@ public class SpotifyStatsController {
   private final SpotifyStatsService statsService;
 
   @GetMapping("/overview")
-  public StatsOverviewDto getOverview(@RequestParam UUID accountUuid) {
-    return statsService.getOverview(accountUuid);
+  public StatsOverviewDto getOverview(
+      @RequestParam UUID accountUuid,
+      @RequestParam(defaultValue = "ALL_TIME") StatsPeriod period) {
+    return statsService.getOverview(accountUuid, period);
   }
 
   @GetMapping("/top-tracks")
   public List<TopTrackDto> getTopTracks(
-      @RequestParam UUID accountUuid, @RequestParam(defaultValue = "10") int limit) {
-    return statsService.getTopTracks(accountUuid, limit);
+      @RequestParam UUID accountUuid,
+      @RequestParam(defaultValue = "ALL_TIME") StatsPeriod period,
+      @RequestParam(defaultValue = "10") int limit) {
+    return statsService.getTopTracks(accountUuid, period, limit);
   }
 
   @GetMapping("/top-artists")
   public List<TopArtistDto> getTopArtists(
-      @RequestParam UUID accountUuid, @RequestParam(defaultValue = "10") int limit) {
-    return statsService.getTopArtists(accountUuid, limit);
+      @RequestParam UUID accountUuid,
+      @RequestParam(defaultValue = "ALL_TIME") StatsPeriod period,
+      @RequestParam(defaultValue = "10") int limit) {
+    return statsService.getTopArtists(accountUuid, period, limit);
   }
 
   @GetMapping("/timeline")
   public TimelineResponseDto getTimeline(
-      @RequestParam UUID accountUuid, @RequestParam(defaultValue = "DAY") TimelineGroupBy groupBy) {
-    return statsService.getTimeline(accountUuid, groupBy);
+      @RequestParam UUID accountUuid,
+      @RequestParam(defaultValue = "ALL_TIME") StatsPeriod period,
+      @RequestParam(defaultValue = "DAY") TimelineGroupBy groupBy) {
+    return statsService.getTimeline(accountUuid, period, groupBy);
   }
 
   // Genre support is currently experimental because Spotify artist genre metadata
@@ -52,7 +61,9 @@ public class SpotifyStatsController {
   }
 
   @GetMapping("/listening-by-hour")
-  public ListeningByHourResponseDto getListeningByHour(@RequestParam UUID accountUuid) {
-    return statsService.getListeningByHour(accountUuid);
+  public ListeningByHourResponseDto getListeningByHour(
+      @RequestParam UUID accountUuid,
+      @RequestParam(defaultValue = "ALL_TIME") StatsPeriod period) {
+    return statsService.getListeningByHour(accountUuid, period);
   }
 }

@@ -49,6 +49,10 @@ public class PlayedTrack extends BaseEntity {
 
   private String albumName;
 
+  /** Null means not looked up yet, blank means Spotify has no image. */
+  @Column(length = 500)
+  private String albumImageUrl;
+
   @Column(nullable = false)
   private Long durationMs;
 

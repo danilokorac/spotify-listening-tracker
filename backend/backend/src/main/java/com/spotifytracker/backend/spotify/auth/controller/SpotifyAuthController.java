@@ -4,17 +4,21 @@ import com.spotifytracker.backend.spotify.auth.config.AppProperties;
 import com.spotifytracker.backend.spotify.auth.dto.SpotifyAuthResultDto;
 import com.spotifytracker.backend.spotify.auth.service.SpotifyAuthService;
 import com.spotifytracker.backend.spotify.auth.service.SpotifyOAuthStateService;
+import com.spotifytracker.backend.spotify.playback.service.PlaybackSyncCoordinator;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/spotify/auth")
 @RequiredArgsConstructor
@@ -23,6 +27,7 @@ public class SpotifyAuthController {
   private final SpotifyAuthService spotifyAuthService;
   private final SpotifyOAuthStateService spotifyOAuthStateService;
   private final AppProperties appProperties;
+  private final PlaybackSyncCoordinator syncCoordinator;
 
   @GetMapping("/login")
   public void login(HttpServletResponse response) throws IOException {
@@ -57,6 +62,7 @@ public class SpotifyAuthController {
     }
 
     SpotifyAuthResultDto result = spotifyAuthService.authenticate(code);
+    syncAfterConnect(result.accountUuid());
 
     String redirectUrl =
         appProperties.getFrontendUrl()
@@ -66,6 +72,15 @@ public class SpotifyAuthController {
             + encode(result.displayName());
 
     response.sendRedirect(redirectUrl);
+  }
+
+  /** A failed first sync must not undo a successful connection; the scheduler retries it. */
+  private void syncAfterConnect(UUID accountUuid) {
+    try {
+      syncCoordinator.sync(accountUuid);
+    } catch (RuntimeException exception) {
+      log.warn("First sync failed for account {}: {}", accountUuid, exception.getMessage());
+    }
   }
 
   private String encode(String value) {

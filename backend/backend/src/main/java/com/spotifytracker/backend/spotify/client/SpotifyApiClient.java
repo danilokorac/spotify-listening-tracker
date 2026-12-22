@@ -4,16 +4,27 @@ import com.spotifytracker.backend.spotify.artist.dto.SpotifyArtistDetailsDto;
 import com.spotifytracker.backend.spotify.auth.dto.SpotifyProfileResponse;
 import com.spotifytracker.backend.spotify.auth.dto.SpotifyTokenResponse;
 import com.spotifytracker.backend.spotify.playback.dto.SpotifyRecentlyPlayedResponse;
+import com.spotifytracker.backend.spotify.playback.dto.SpotifyTrackDto;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.time.Duration;
 import org.springframework.http.MediaType;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 @Component
 public class SpotifyApiClient {
 
-  private final RestClient restClient = RestClient.builder().build();
+  private final RestClient restClient =
+      RestClient.builder().requestFactory(createRequestFactory()).build();
+
+  private static SimpleClientHttpRequestFactory createRequestFactory() {
+    SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+    factory.setConnectTimeout(Duration.ofSeconds(5));
+    factory.setReadTimeout(Duration.ofSeconds(15));
+    return factory;
+  }
 
   public SpotifyTokenResponse exchangeCodeForToken(
       String code, String clientId, String clientSecret, String redirectUri) {
@@ -73,6 +84,15 @@ public class SpotifyApiClient {
         .headers(headers -> headers.setBearerAuth(accessToken))
         .retrieve()
         .body(SpotifyArtistDetailsDto.class);
+  }
+
+  public SpotifyTrackDto getTrack(String accessToken, String trackId) {
+    return restClient
+        .get()
+        .uri("https://api.spotify.com/v1/tracks/{id}", trackId)
+        .headers(headers -> headers.setBearerAuth(accessToken))
+        .retrieve()
+        .body(SpotifyTrackDto.class);
   }
 
   private String encode(String value) {

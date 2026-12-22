@@ -1,5 +1,6 @@
 package com.spotifytracker.backend.spotify.account.service;
 
+import com.spotifytracker.backend.common.error.ResourceNotFoundException;
 import com.spotifytracker.backend.spotify.account.dto.SpotifyAccountDto;
 import com.spotifytracker.backend.spotify.account.entity.SpotifyAccount;
 import com.spotifytracker.backend.spotify.account.repository.SpotifyAccountRepository;
@@ -21,7 +22,7 @@ public class SpotifyAccountService {
         spotifyAccountRepository
             .findById(accountUuid)
             .orElseThrow(
-                () -> new IllegalArgumentException("Spotify account not found: " + accountUuid));
+                () -> new ResourceNotFoundException("Spotify account not found: " + accountUuid));
 
     LocalDateTime trackingSince =
         playedTrackRepository
@@ -44,7 +45,7 @@ public class SpotifyAccountService {
         spotifyAccountRepository
             .findById(accountUuid)
             .orElseThrow(
-                () -> new IllegalArgumentException("Spotify account not found: " + accountUuid));
+                () -> new ResourceNotFoundException("Spotify account not found: " + accountUuid));
 
     account.setActive(false);
     spotifyAccountRepository.save(account);

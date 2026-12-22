@@ -4,5 +4,6 @@ public record TopTrackDto(
     String spotifyTrackId,
     String trackName,
     String artistName,
+    String imageUrl,
     long playCount,
     long totalMinutes) {}

@@ -1,9 +1,11 @@
 package com.spotifytracker.backend.spotify.playback.service;
 
+import com.spotifytracker.backend.common.error.ResourceNotFoundException;
 import com.spotifytracker.backend.spotify.account.entity.SpotifyAccount;
 import com.spotifytracker.backend.spotify.account.repository.SpotifyAccountRepository;
 import com.spotifytracker.backend.spotify.account.service.SpotifyTokenService;
 import com.spotifytracker.backend.spotify.client.SpotifyApiClient;
+import com.spotifytracker.backend.spotify.client.SpotifyImageDto;
 import com.spotifytracker.backend.spotify.playback.dto.PlaybackSyncResultDto;
 import com.spotifytracker.backend.spotify.playback.dto.SpotifyArtistDto;
 import com.spotifytracker.backend.spotify.playback.dto.SpotifyRecentlyPlayedItemDto;
@@ -34,7 +36,7 @@ public class SpotifyPlaybackSyncService {
         spotifyAccountRepository
             .findById(accountUuid)
             .orElseThrow(
-                () -> new IllegalArgumentException("Spotify account not found: " + accountUuid));
+                () -> new ResourceNotFoundException("Spotify account not found: " + accountUuid));
 
     String accessToken = spotifyTokenService.getValidAccessToken(accountUuid);
 
@@ -81,6 +83,10 @@ public class SpotifyPlaybackSyncService {
       playedTrack.setArtistName(extractArtistName(item.getTrack().getArtists()));
       playedTrack.setAlbumName(
           item.getTrack().getAlbum() != null ? item.getTrack().getAlbum().getName() : null);
+      playedTrack.setAlbumImageUrl(
+          item.getTrack().getAlbum() != null
+              ? SpotifyImageDto.pickUrl(item.getTrack().getAlbum().getImages())
+              : null);
       playedTrack.setDurationMs(item.getTrack().getDurationMs());
       playedTrack.setPlayedAt(playedAt);
 

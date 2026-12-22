@@ -10,6 +10,7 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.HttpClientErrorException;
 
 @Service
 @RequiredArgsConstructor
@@ -24,20 +25,13 @@ public class SpotifyTokenService {
     SpotifyToken spotifyToken =
         spotifyTokenRepository
             .findBySpotifyAccountUuid(accountUuid)
-            .orElseThrow(
-                () ->
-                    new IllegalArgumentException(
-                        "Spotify token not found for account: " + accountUuid));
+            .orElseThrow(SpotifyReconnectRequiredException::new);
 
     if (isTokenValid(spotifyToken)) {
       return spotifyToken.getAccessToken();
     }
 
-    SpotifyTokenResponse refreshedToken =
-        spotifyApiClient.refreshToken(
-            spotifyToken.getRefreshToken(),
-            spotifyProperties.getClientId(),
-            spotifyProperties.getClientSecret());
+    SpotifyTokenResponse refreshedToken = refresh(spotifyToken);
 
     spotifyToken.setAccessToken(refreshedToken.getAccessToken());
     spotifyToken.setAccessTokenExpiresAt(
@@ -50,6 +44,20 @@ public class SpotifyTokenService {
     spotifyTokenRepository.save(spotifyToken);
 
     return spotifyToken.getAccessToken();
+  }
+
+  private SpotifyTokenResponse refresh(SpotifyToken spotifyToken) {
+    try {
+      return spotifyApiClient.refreshToken(
+          spotifyToken.getRefreshToken(),
+          spotifyProperties.getClientId(),
+          spotifyProperties.getClientSecret());
+    } catch (HttpClientErrorException.BadRequest exception) {
+      if (exception.getResponseBodyAsString().contains("invalid_grant")) {
+        throw new SpotifyReconnectRequiredException();
+      }
+      throw exception;
+    }
   }
 
   private boolean isTokenValid(SpotifyToken spotifyToken) {

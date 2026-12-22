@@ -23,5 +23,9 @@ public class SpotifyArtistMetadata extends BaseEntity {
   @Column(columnDefinition = "TEXT")
   private String genres;
 
+  /** Null means not looked up yet, blank means Spotify has no image. */
+  @Column(length = 500)
+  private String imageUrl;
+
   @Column private LocalDateTime lastFetchedAt;
 }
