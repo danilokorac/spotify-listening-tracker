@@ -1,125 +1,68 @@
+import dayjs from "dayjs";
+import relativeTime from "dayjs/plugin/relativeTime";
+import { PiArrowsClockwiseBold } from "react-icons/pi";
+import clsx from "clsx";
+import { connectSpotify, isReconnectRequired } from "api/client";
+import { Button } from "components/Button/Button";
+import type { SpotifyAccountResponse } from "../../api/getSpotifyAccount";
+import { useSyncPlaybackMutation } from "../../hooks/useSyncPlaybackMutation";
+import { AccountMenu } from "../AccountMenu/AccountMenu";
 import styles from "./ProfileHeader.module.scss";
-import { useTheme } from "app/providers/ThemeProvider";
 
-interface IProfileHeaderProps {
-  displayName: string;
-  email?: string | null;
-  onSync: () => void;
-  isSyncing: boolean;
-  onDisconnect?: () => void;
-  isDisconnecting?: boolean;
-  trackingSince?: string | null;
-  lastSyncedAt?: string | null;
-  syncMessage?: string | null;
-  syncError?: string | null;
+dayjs.extend(relativeTime);
+
+interface Props {
+  account: SpotifyAccountResponse;
 }
 
-export const ProfileHeader = ({
-  displayName,
-  email,
-  onSync,
-  isSyncing,
-  onDisconnect,
-  isDisconnecting,
-  trackingSince,
-  lastSyncedAt,
-  syncMessage,
-  syncError,
-}: IProfileHeaderProps) => {
-  const initials = displayName
-    .split(" ")
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase()
-    .slice(0, 2);
+export const ProfileHeader = ({ account }: Props) => {
+  const sync = useSyncPlaybackMutation(account.uuid);
 
-  const { theme, setTheme } = useTheme();
-
-  const format = (value?: string | null) =>
-    value
-      ? new Date(value).toLocaleString(undefined, {
-          dateStyle: "medium",
-          timeStyle: "short",
-        })
-      : null;
+  const inserted = sync.data?.insertedCount;
+  const needsReconnect = isReconnectRequired(sync.error);
+  const status = needsReconnect
+    ? "Spotify access expired"
+    : sync.isError
+      ? "Sync failed. Please try again."
+    : inserted
+      ? `Added ${inserted} new ${inserted === 1 ? "play" : "plays"}`
+      : inserted === 0
+        ? "Already up to date"
+        : account.lastSyncedAt
+          ? `Synced ${dayjs(account.lastSyncedAt).fromNow()}`
+          : "Not synced yet";
 
   return (
-    <div className={styles.header}>
-      <div className={styles.left}>
-        <h1 className={styles.title}>Spotify Dashboard</h1>
-        <div className={styles.profile}>
-          <div className={styles.avatar}>{initials}</div>
-          <div className={styles.info}>
-            <span className={styles.name}>{displayName}</span>
-            {email && <span className={styles.email}>{email}</span>}
-            {trackingSince && (
-              <span className={styles.trackingSince}>
-                Tracking since {format(trackingSince)}
-              </span>
-            )}
-          </div>
-          <span className={styles.badge}>Connected</span>
-        </div>
-      </div>
-
-      <div className={styles.syncArea}>
-        <div className={styles.buttons}>
-          <div className={styles.themeSwitch}>
-            <button
-              className={`${styles.themeDot} ${
-                theme === "green" ? styles.themeDotActive : ""
-              }`}
-              style={{ background: "#1db954" }}
-              onClick={() => setTheme("green")}
-              title="Spotify Green"
-              aria-label="Switch to green theme"
-            />
-            <button
-              className={`${styles.themeDot} ${
-                theme === "purple" ? styles.themeDotActive : ""
-              }`}
-              style={{ background: "#6d28d9" }}
-              onClick={() => setTheme("purple")}
-              title="Dark Purple"
-              aria-label="Switch to purple theme"
-            />
-          </div>
-          <button
-            className={styles.syncButton}
-            onClick={onSync}
-            disabled={isSyncing}
-          >
-            {isSyncing ? (
-              <>
-                <span className={styles.spinner} />
-                Syncing...
-              </>
-            ) : (
-              "Sync now"
-            )}
-          </button>
-
-          {onDisconnect && (
-            <button
-              className={styles.disconnectButton}
-              onClick={onDisconnect}
-              disabled={isDisconnecting}
-            >
-              {isDisconnecting ? "Disconnecting..." : "Disconnect"}
-            </button>
-          )}
-        </div>
-
-        {syncError && <span className={styles.syncError}>{syncError}</span>}
-        {syncMessage && !syncError && (
-          <span className={styles.syncMessage}>{syncMessage}</span>
-        )}
-        {format(lastSyncedAt) && !syncError && (
-          <span className={styles.syncedAt}>
-            Last synced: {format(lastSyncedAt)}
-          </span>
+    <header className={styles.header}>
+      <div>
+        <h1 className={styles.title}>Your listening</h1>
+        {account.trackingSince && (
+          <p className={styles.subtitle}>
+            Tracking since {dayjs(account.trackingSince).format("MMM D, YYYY")}
+          </p>
         )}
       </div>
-    </div>
+
+      <div className={styles.actions}>
+        <span
+          className={clsx(styles.status, sync.isError && styles.error)}
+          role="status"
+        >
+          {status}
+        </span>
+        {needsReconnect ? (
+          <Button onClick={connectSpotify}>Reconnect Spotify</Button>
+        ) : (
+          <Button onClick={() => sync.mutate()} disabled={sync.isPending}>
+            <PiArrowsClockwiseBold
+              className={clsx(sync.isPending && styles.spinning)}
+              aria-hidden
+            />
+            {sync.isPending ? "Syncing..." : "Sync now"}
+          </Button>
+        )}
+        <AccountMenu account={account} />
+      </div>
+    </header>
   );
 };

@@ -1,4 +1,5 @@
 import { api } from "api/client";
+import type { StatsPeriod } from "./statsPeriod";
 
 export interface HourlyPointResponse {
   hour: number;
@@ -12,7 +13,7 @@ export interface HourlySummary {
   totalMinutes: number;
   averageMinutesPerActiveHour: number;
   peakHour: number;
-  peakHourLabel: string;
+  peakHourLabel: string | null;
   peakHourMinutes: number;
 }
 
@@ -21,10 +22,10 @@ export interface HourlyResponse {
   summary: HourlySummary;
 }
 
-export const getListeningByHour = async (accountUuid: string) => {
+export const getListeningByHour = async (accountUuid: string, period: StatsPeriod) => {
   const res = await api.get<HourlyResponse>(
     "/api/spotify/stats/listening-by-hour",
-    { params: { accountUuid } },
+    { params: { accountUuid, period } },
   );
   return res.data;
 };

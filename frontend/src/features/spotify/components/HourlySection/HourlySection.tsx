@@ -1,48 +1,37 @@
-import { useListeningByHourQuery } from "../../hooks/useListeningByHourQuery";
-import { HourlyChart } from "./HourlyChart";
 import { Card } from "components/Card/Card";
-import styles from "./HourlySection.module.scss";
+import { Skeleton } from "components/Skeleton/Skeleton";
+import type { StatsPeriod } from "../../api/statsPeriod";
+import { useListeningByHourQuery } from "../../hooks/useListeningByHourQuery";
+import { ListeningBarChart } from "../ListeningBarChart/ListeningBarChart";
+import styles from "../ChartSection.module.scss";
 
 interface Props {
   accountUuid: string;
+  period: StatsPeriod;
 }
 
-export const HourlySection = ({ accountUuid }: Props) => {
-  const { data } = useListeningByHourQuery(accountUuid);
+export const HourlySection = ({ accountUuid, period }: Props) => {
+  const { data } = useListeningByHourQuery(accountUuid, period);
 
-  const summary = data?.summary;
-  const points = data?.points ?? [];
+  if (!data) return <Skeleton height={340} />;
 
-  const insightSentence = summary
-    ? `Across all tracked days, ${summary.peakHourLabel} is your strongest listening hour.`
-    : null;
+  const hasPlays = data.points.some((point) => point.totalPlays > 0);
 
   return (
     <Card>
       <div className={styles.header}>
-        <div className={styles.headerLeft}>
-          <h3>Listening by Hour</h3>
-          <span className={styles.summaryInline}>
-            Combined across all tracked days
-            {summary && (
-              <>
-                {" · "}
-                {summary.totalMinutes.toLocaleString()} min total
-              </>
-            )}
-          </span>
+        <div>
+          <h3>Listening by hour</h3>
+          {hasPlays && (
+            <p>You listen the most around {data.summary.peakHourLabel}</p>
+          )}
         </div>
       </div>
 
-      {points.length === 0 ? (
-        <div className={styles.empty}>No listening data yet.</div>
+      {hasPlays ? (
+        <ListeningBarChart data={data.points} height={240} />
       ) : (
-        <>
-          <HourlyChart data={points} />
-          {insightSentence && (
-            <p className={styles.insight}>{insightSentence}</p>
-          )}
-        </>
+        <div className={styles.empty}>No listening in this period.</div>
       )}
     </Card>
   );

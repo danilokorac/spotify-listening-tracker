@@ -6,19 +6,7 @@ export const useSyncPlaybackMutation = (accountUuid: string) => {
 
   return useMutation({
     mutationFn: () => syncPlayback(accountUuid),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ["spotify-overview", accountUuid],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["spotify-top-tracks", accountUuid],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["spotify-top-artists", accountUuid],
-      });
-      queryClient.invalidateQueries({
-        queryKey: ["spotify-timeline", accountUuid],
-      });
-    },
+    // Every query on the page depends on the synced plays.
+    onSuccess: () => queryClient.invalidateQueries(),
   });
 };

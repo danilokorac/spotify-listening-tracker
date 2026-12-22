@@ -1,34 +1,16 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import type { ReactNode } from "react";
-
-export type Theme = "green" | "purple";
-
-interface ThemeContextValue {
-  theme: Theme;
-  setTheme: (t: Theme) => void;
-}
-
-const ThemeContext = createContext<ThemeContextValue>({
-  theme: "green",
-  setTheme: () => {},
-});
+import { ThemeContext, type Theme } from "./themeContext";
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    return (localStorage.getItem("theme") as Theme) ?? "green";
-  });
+  const [theme, setTheme] = useState<Theme>(() =>
+    localStorage.getItem("theme") === "purple" ? "purple" : "green",
+  );
 
-  // Apply on initial mount
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
-  }, []);
-
-  const setTheme = (t: Theme) => {
-    // Update DOM first so CSS variables are current before React re-renders
-    document.documentElement.setAttribute("data-theme", t);
-    setThemeState(t);
-    localStorage.setItem("theme", t);
-  };
+    localStorage.setItem("theme", theme);
+  }, [theme]);
 
   return (
     <ThemeContext.Provider value={{ theme, setTheme }}>
@@ -36,5 +18,3 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     </ThemeContext.Provider>
   );
 };
-
-export const useTheme = () => useContext(ThemeContext);

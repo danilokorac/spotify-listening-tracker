@@ -5,5 +5,5 @@ interface Props {
 }
 
 export const SectionLabel = ({ children }: Props) => (
-  <div className={styles.label}>{children}</div>
+  <h2 className={styles.label}>{children}</h2>
 );

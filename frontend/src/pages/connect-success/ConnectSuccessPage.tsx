@@ -1,24 +1,11 @@
-import { useEffect } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "react-router-dom";
+import { storeAccountUuid } from "features/spotify/storage";
 
 export const ConnectSuccessPage = () => {
   const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
+  const accountUuid = searchParams.get("accountUuid");
 
-  useEffect(() => {
-    const accountUuid = searchParams.get("accountUuid");
-    const displayName = searchParams.get("displayName");
+  if (accountUuid) storeAccountUuid(accountUuid);
 
-    if (accountUuid) {
-      localStorage.setItem("spotifyAccountUuid", accountUuid);
-    }
-
-    if (displayName) {
-      localStorage.setItem("spotifyDisplayName", displayName);
-    }
-
-    navigate("/");
-  }, [navigate, searchParams]);
-
-  return <div>Connecting Spotify...</div>;
+  return <Navigate to="/" replace />;
 };

@@ -1,57 +1,77 @@
-import { useTimelineQuery } from "../../hooks/useTimelineQuery";
-import { TimelineChart } from "./TimelineChart";
-import type { TimelineGroupBy } from "../../api/getTimeline";
-import styles from "./TimelineSection.module.scss";
 import { Card } from "components/Card/Card";
+import { SegmentedControl } from "components/SegmentedControl/SegmentedControl";
+import { Skeleton } from "components/Skeleton/Skeleton";
+import { formatMinutes } from "utils/formatMinutes";
+import type { TimelineGroupBy } from "../../api/getTimeline";
+import { GROUPINGS_BY_PERIOD, type StatsPeriod } from "../../api/statsPeriod";
+import { useTimelineQuery } from "../../hooks/useTimelineQuery";
+import { ListeningBarChart } from "../ListeningBarChart/ListeningBarChart";
+import styles from "../ChartSection.module.scss";
+import { formatTimelineLabel, formatTooltipLabel } from "./timelineFormatters";
 
 interface Props {
   accountUuid: string;
+  period: StatsPeriod;
   groupBy: TimelineGroupBy;
   onGroupByChange: (g: TimelineGroupBy) => void;
 }
 
+const GROUP_OPTIONS: Array<{ value: TimelineGroupBy; label: string }> = [
+  { value: "DAY", label: "Day" },
+  { value: "WEEK", label: "Week" },
+  { value: "MONTH", label: "Month" },
+];
+
+/** The label tells how it is grouped, also while the previous grouping is still on screen. */
+const groupingOf = (label: string): TimelineGroupBy =>
+  label.includes("W") ? "WEEK" : label.length === 7 ? "MONTH" : "DAY";
+
 export const TimelineSection = ({
   accountUuid,
+  period,
   groupBy,
   onGroupByChange,
 }: Props) => {
-  const { data } = useTimelineQuery(accountUuid, groupBy);
+  const { data } = useTimelineQuery(accountUuid, period, groupBy);
 
-  const summary = data?.summary;
-  const points = data?.points ?? [];
+  if (!data) return <Skeleton height={400} />;
+
+  const options = GROUP_OPTIONS.filter(({ value }) =>
+    GROUPINGS_BY_PERIOD[period].includes(value),
+  );
+  const shownGroupBy = data.points[0]
+    ? groupingOf(data.points[0].label)
+    : groupBy;
 
   return (
     <Card>
       <div className={styles.header}>
-        <div className={styles.headerLeft}>
-          <h3>Listening Timeline</h3>
-          {summary && (
-            <span className={styles.summaryInline}>
-              {summary.totalMinutes.toLocaleString()} min total
-              {" · "}
-              avg {Math.round(summary.averageMinutes).toLocaleString()} min /
-              period
-            </span>
-          )}
+        <div>
+          <h3>Listening timeline</h3>
+          <p>
+            {formatMinutes(data.summary.averageMinutes)} on average per{" "}
+            {shownGroupBy.toLowerCase()}
+          </p>
         </div>
-
-        <div className={styles.buttons}>
-          {(["DAY", "WEEK", "MONTH"] as TimelineGroupBy[]).map((g) => (
-            <button
-              key={g}
-              onClick={() => onGroupByChange(g)}
-              className={`${styles.button} ${groupBy === g ? styles.active : ""}`}
-            >
-              {g}
-            </button>
-          ))}
-        </div>
+        {options.length > 1 && (
+          <SegmentedControl
+            label="Group timeline by"
+            options={options}
+            value={groupBy}
+            onChange={onGroupByChange}
+          />
+        )}
       </div>
 
-      {points.length === 0 ? (
-        <div className={styles.empty}>No listening data for this period.</div>
+      {data.points.length === 0 ? (
+        <div className={styles.empty}>No listening in this period.</div>
       ) : (
-        <TimelineChart data={points} groupBy={groupBy} />
+        <ListeningBarChart
+          data={data.points}
+          height={300}
+          formatTick={(label) => formatTimelineLabel(label, shownGroupBy)}
+          formatTitle={(label) => formatTooltipLabel(label, shownGroupBy)}
+        />
       )}
     </Card>
   );

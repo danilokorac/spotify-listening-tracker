@@ -4,11 +4,21 @@ import type { TimelineGroupBy } from "features/spotify/api/getTimeline";
 
 dayjs.extend(customParseFormat);
 
+/** Monday of an ISO week such as "2026-W12". Week 1 is the one containing January 4. */
+function startOfIsoWeek(label: string) {
+  const match = label.match(/^(\d{4})-W(\d{2})$/);
+  if (!match) return null;
+
+  const january4 = dayjs(`${match[1]}-01-04`, "YYYY-MM-DD");
+  const daysSinceMonday = (january4.day() + 6) % 7;
+  return january4.add((Number(match[2]) - 1) * 7 - daysSinceMonday, "day");
+}
+
 /**
  * Formats the raw API label for XAxis ticks.
  * DAY "2026-03-20"  → "Mar 20"
- * WEEK "2026-W12"   → "W12"
- * MONTH "2026-03"   → "Mar"
+ * WEEK "2026-W12"   → "Mar 16"
+ * MONTH "2026-03"   → "Mar 2026"
  */
 export function formatTimelineLabel(
   label: string,
@@ -19,13 +29,11 @@ export function formatTimelineLabel(
     return d.isValid() ? d.format("MMM D") : label;
   }
   if (groupBy === "WEEK") {
-    // handles both "2026-W12" and "2026-12"
-    const match = label.match(/^(\d{4})-W?(\d{1,2})$/);
-    return match ? `W${match[2]}` : label;
+    return startOfIsoWeek(label)?.format("MMM D") ?? label;
   }
   if (groupBy === "MONTH") {
     const d = dayjs(label, "YYYY-MM");
-    return d.isValid() ? d.format("MMM") : label;
+    return d.isValid() ? d.format("MMM YYYY") : label;
   }
   return label;
 }
@@ -33,7 +41,7 @@ export function formatTimelineLabel(
 /**
  * Formats the raw API label for the tooltip header.
  * DAY  "2026-03-20" → "Thu, Mar 20"  (or "Thu, Mar 20 (Today)")
- * WEEK "2026-W12"   → "Week 12, 2026"
+ * WEEK "2026-W12"   → "Mar 16 – Mar 22, 2026"
  * MONTH "2026-03"   → "March 2026"
  */
 export function formatTooltipLabel(
@@ -48,40 +56,14 @@ export function formatTooltipLabel(
     return isToday ? `${formatted} (Today)` : formatted;
   }
   if (groupBy === "WEEK") {
-    const match = label.match(/^(\d{4})-W?(\d{1,2})$/);
-    return match ? `Week ${Number(match[2])}, ${match[1]}` : label;
+    const start = startOfIsoWeek(label);
+    return start
+      ? `${start.format("MMM D")} – ${start.add(6, "day").format("MMM D, YYYY")}`
+      : label;
   }
   if (groupBy === "MONTH") {
     const d = dayjs(label, "YYYY-MM");
     return d.isValid() ? d.format("MMMM YYYY") : label;
   }
   return label;
-}
-
-export type ChangeDirection = "up" | "down" | "neutral" | "none";
-
-export interface FormattedChange {
-  text: string;
-  direction: ChangeDirection;
-}
-
-/**
- * Formats the changePercent value for the summary row.
- * null        → { text: "No previous data", direction: "none" }
- * 0           → { text: "0%",               direction: "neutral" }
- * positive    → { text: "↑ 12.4%",          direction: "up" }
- * negative    → { text: "↓ 8.1%",           direction: "down" }
- */
-export function formatChangePercent(
-  changePercent: number | null,
-): FormattedChange {
-  if (changePercent === null)
-    return { text: "No previous data", direction: "none" };
-  if (changePercent === 0) return { text: "0%", direction: "neutral" };
-  if (changePercent > 0)
-    return { text: `↑ ${changePercent.toFixed(1)}%`, direction: "up" };
-  return {
-    text: `↓ ${Math.abs(changePercent).toFixed(1)}%`,
-    direction: "down",
-  };
 }

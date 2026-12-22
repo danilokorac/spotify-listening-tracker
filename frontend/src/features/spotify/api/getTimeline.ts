@@ -1,4 +1,5 @@
 import { api } from "api/client";
+import type { StatsPeriod } from "./statsPeriod";
 
 export type TimelineGroupBy = "DAY" | "WEEK" | "MONTH";
 
@@ -6,15 +7,14 @@ export interface TimelinePointResponse {
   label: string;
   totalMinutes: number;
   totalPlays: number;
-  peak?: boolean;
+  peak: boolean;
 }
 
 export interface TimelineSummary {
   totalMinutes: number;
   averageMinutes: number;
-  bestPeriodLabel: string;
+  bestPeriodLabel: string | null;
   bestPeriodMinutes: number;
-  changePercent: number | null;
 }
 
 export interface TimelineResponse {
@@ -24,10 +24,11 @@ export interface TimelineResponse {
 
 export const getTimeline = async (
   accountUuid: string,
-  groupBy: TimelineGroupBy = "DAY",
+  period: StatsPeriod,
+  groupBy: TimelineGroupBy,
 ) => {
   const res = await api.get<TimelineResponse>("/api/spotify/stats/timeline", {
-    params: { accountUuid, groupBy },
+    params: { accountUuid, period, groupBy },
   });
 
   return res.data;
