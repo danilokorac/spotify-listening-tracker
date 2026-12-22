@@ -1,0 +1,10 @@
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: stretch;
+  gap: 16px;
+
+  > [role="group"] {
+    justify-self: start;
+  }
+}

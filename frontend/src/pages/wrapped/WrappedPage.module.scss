@@ -1,0 +1,66 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+
+  h1 {
+    font-size: 32px;
+    font-weight: 800;
+  }
+}
+
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--text-muted);
+
+  select {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-raised);
+    color: var(--text);
+    color-scheme: dark;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  align-items: start;
+  gap: 32px;
+
+  @media (max-width: 860px) {
+    grid-template-columns: minmax(0, 1fr);
+
+    > :first-child {
+      width: 100%;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+  }
+}
+
+.period {
+  font-size: 22px;
+}
+
+// two columns, because the picture takes a third of the page
+.stats > div {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.empty {
+  padding: 40px 0;
+  text-align: center;
+  color: var(--text-muted);
+}

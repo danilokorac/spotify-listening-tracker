@@ -1,0 +1,19 @@
+.page {
+  min-height: 100svh;
+  background: radial-gradient(
+      ellipse 900px 600px at top,
+      var(--bg-gradient-top),
+      transparent
+    )
+    var(--bg-base);
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 36px 28px 56px;
+
+  @media (max-width: 600px) {
+    padding: 24px 16px 40px;
+  }
+}

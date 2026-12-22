@@ -1,0 +1,26 @@
+.card {
+  background: linear-gradient(
+    160deg,
+    var(--bg-card) 0%,
+    var(--bg-card-end) 100%
+  );
+  min-width: 0;
+  border-radius: 16px;
+  padding: 20px 24px;
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+
+  &:hover {
+    border-color: var(--accent-20);
+    box-shadow:
+      0 8px 32px rgba(0, 0, 0, 0.6),
+      0 0 0 1px var(--accent-06);
+  }
+
+  @media (max-width: 600px) {
+    padding: 16px;
+  }
+}

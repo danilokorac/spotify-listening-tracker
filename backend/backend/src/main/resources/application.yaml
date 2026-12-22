@@ -1,0 +1,37 @@
+spring:
+  application:
+    name: spotify-listening-tracker-backend
+
+  # Local secrets live in application-local.yaml, which is git-ignored.
+  config:
+    import: "optional:classpath:application-local.yaml"
+
+  datasource:
+    url: jdbc:postgresql://localhost:${DB_PORT:5435}/spotify_listening_tracker
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+server:
+  port: 8080
+
+spotify:
+  client-id: ${SPOTIFY_CLIENT_ID:}
+  client-secret: ${SPOTIFY_CLIENT_SECRET:}
+  redirect-uri: http://127.0.0.1:8080/api/spotify/auth/callback
+  scopes: user-read-recently-played user-read-private user-read-email
+
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  secure-cookies: ${SECURE_COOKIES:false}
+  sync:
+    enabled: true
+    interval: PT30M

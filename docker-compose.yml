@@ -1,0 +1,52 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: spotify-listening-tracker-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: spotify_listening_tracker
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "127.0.0.1:${DB_PORT:-5435}:5432"
+    volumes:
+      - spotify_listening_tracker_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d spotify_listening_tracker"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # The app itself only starts with: docker compose --profile app up -d --build
+  backend:
+    profiles: [app]
+    build: ./backend/backend
+    container_name: spotify-listening-tracker-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      # Play times are stored in local time, so this must match the listener.
+      TZ: ${TZ:-Europe/Belgrade}
+      SECURE_COOKIES: ${SECURE_COOKIES:-false}
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/spotify_listening_tracker
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      # Spotify credentials stay in this git-ignored file and never enter the image.
+      - ./backend/backend/src/main/resources/application-local.yaml:/app/config/application.yaml:ro
+
+  frontend:
+    profiles: [app]
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:8080}
+    container_name: spotify-listening-tracker-frontend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5173:80"
+
+volumes:
+  spotify_listening_tracker_data:
