@@ -51,4 +51,10 @@ surefire-reports/
 
 # Misc
 .tmp/
-temp/s
+temp/
+
+# Local secrets
+application-local.yaml
+
+# TypeScript
+*.tsbuildinfo
