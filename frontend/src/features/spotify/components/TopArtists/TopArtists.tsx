@@ -8,13 +8,20 @@ interface Props {
   artists?: TopArtistResponse[];
   period: StatsPeriod;
   showAllHref?: string;
+  heading?: "h1" | "h3";
 }
 
-export const TopArtists = ({ artists, period, showAllHref }: Props) => (
+export const TopArtists = ({
+  artists,
+  period,
+  showAllHref,
+  heading,
+}: Props) => (
   <TopList
     title="Top artists"
     variant="artist"
     showAllHref={showAllHref}
+    heading={heading}
     items={artists?.map((artist) => ({
       key: artist.artistName,
       name: artist.artistName,

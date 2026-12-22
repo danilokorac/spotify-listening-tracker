@@ -16,12 +16,19 @@ interface TopListItem {
 
 interface Props {
   title: string;
+  heading?: "h1" | "h3";
   variant: "track" | "artist";
   items?: TopListItem[];
   showAllHref?: string;
 }
 
-export const TopList = ({ title, variant, items, showAllHref }: Props) => {
+export const TopList = ({
+  title,
+  heading: Heading = "h3",
+  variant,
+  items,
+  showAllHref,
+}: Props) => {
   if (!items) return <Skeleton height={400} />;
 
   const mostPlays = items[0]?.playCount ?? 1;
@@ -29,7 +36,7 @@ export const TopList = ({ title, variant, items, showAllHref }: Props) => {
   return (
     <Card>
       <div className={styles.header}>
-        <h3>{title}</h3>
+        <Heading>{title}</Heading>
         {showAllHref && items.length > 0 && (
           <Link to={showAllHref} className={styles.showAll}>
             Show all

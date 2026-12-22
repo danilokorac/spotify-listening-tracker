@@ -8,6 +8,7 @@ import { SpotifyDashboardPage } from "pages/spotify-dashboard/SpotifyDashboardPa
 import { TopArtistsPage } from "pages/top/TopArtistsPage";
 import { TopTracksPage } from "pages/top/TopTracksPage";
 import { TrackPage } from "pages/track/TrackPage";
+import { WrappedPage } from "pages/wrapped/WrappedPage";
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
           <Route path="/" element={<SpotifyDashboardPage />} />
           <Route path="/top/tracks" element={<TopTracksPage />} />
           <Route path="/top/artists" element={<TopArtistsPage />} />
+          <Route path="/wrapped" element={<WrappedPage />} />
           <Route path="/tracks/:id" element={<TrackPage />} />
           <Route path="/artists/:id" element={<ArtistPage />} />
         </Route>

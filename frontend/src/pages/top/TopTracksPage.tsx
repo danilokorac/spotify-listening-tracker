@@ -21,7 +21,7 @@ export const TopTracksPage = () => {
       <BackLink to={dashboardLink(period)} />
       <Stack>
         <PeriodControl value={period} onChange={setPeriod} />
-        <TopTracks tracks={data} period={period} />
+        <TopTracks tracks={data} period={period} heading="h1" />
       </Stack>
     </Page>
   );

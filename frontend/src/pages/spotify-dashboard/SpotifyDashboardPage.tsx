@@ -1,4 +1,5 @@
-import { useOutletContext } from "react-router-dom";
+import { PiSparkleFill } from "react-icons/pi";
+import { Link, useOutletContext } from "react-router-dom";
 import { ErrorScreen } from "components/ErrorScreen/ErrorScreen";
 import { Page } from "components/Page/Page";
 import { SectionLabel } from "components/SectionLabel/SectionLabel";
@@ -51,6 +52,10 @@ export const SpotifyDashboardPage = () => {
 
       <div className={styles.period}>
         <PeriodControl value={period} onChange={setPeriod} />
+        <Link to="/wrapped" className={styles.wrapped}>
+          <PiSparkleFill aria-hidden />
+          Your Wrapped
+        </Link>
       </div>
 
       <main>

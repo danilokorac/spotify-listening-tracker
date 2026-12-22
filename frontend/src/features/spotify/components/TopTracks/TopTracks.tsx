@@ -7,13 +7,15 @@ interface Props {
   tracks?: TopTrackResponse[];
   period: StatsPeriod;
   showAllHref?: string;
+  heading?: "h1" | "h3";
 }
 
-export const TopTracks = ({ tracks, period, showAllHref }: Props) => (
+export const TopTracks = ({ tracks, period, showAllHref, heading }: Props) => (
   <TopList
     title="Top tracks"
     variant="track"
     showAllHref={showAllHref}
+    heading={heading}
     items={tracks?.map((track) => ({
       key: track.spotifyTrackId,
       name: track.trackName,

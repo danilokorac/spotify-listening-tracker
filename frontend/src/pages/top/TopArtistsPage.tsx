@@ -21,7 +21,7 @@ export const TopArtistsPage = () => {
       <BackLink to={dashboardLink(period)} />
       <Stack>
         <PeriodControl value={period} onChange={setPeriod} />
-        <TopArtists artists={data} period={period} />
+        <TopArtists artists={data} period={period} heading="h1" />
       </Stack>
     </Page>
   );

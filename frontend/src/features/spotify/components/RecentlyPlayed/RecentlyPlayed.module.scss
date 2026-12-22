@@ -9,6 +9,7 @@
 
   li {
     flex: 0 0 144px;
+    min-width: 0;
     scroll-snap-align: start;
   }
 }
