@@ -4,6 +4,7 @@ import { Page } from "components/Page/Page";
 import { SectionLabel } from "components/SectionLabel/SectionLabel";
 import { Skeleton } from "components/Skeleton/Skeleton";
 import type { SpotifyAccountResponse } from "features/spotify/api/getSpotifyAccount";
+import { CalendarSection } from "features/spotify/components/CalendarSection/CalendarSection";
 import { Highlights } from "features/spotify/components/Highlights/Highlights";
 import { HourlySection } from "features/spotify/components/HourlySection/HourlySection";
 import { OverviewCards } from "features/spotify/components/OverviewCards/OverviewCards";
@@ -104,6 +105,7 @@ export const SpotifyDashboardPage = () => {
               onGroupByChange={setGroupBy}
             />
             <HourlySection period={period} />
+            <CalendarSection />
           </div>
         </section>
       </main>

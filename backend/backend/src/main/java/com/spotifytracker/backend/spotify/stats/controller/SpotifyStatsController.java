@@ -1,6 +1,7 @@
 package com.spotifytracker.backend.spotify.stats.controller;
 
 import com.spotifytracker.backend.session.CurrentAccount;
+import com.spotifytracker.backend.spotify.stats.dto.CalendarDto;
 import com.spotifytracker.backend.spotify.stats.dto.ListeningByHourResponseDto;
 import com.spotifytracker.backend.spotify.stats.dto.RecentPlayDto;
 import com.spotifytracker.backend.spotify.stats.dto.StatsOverviewDto;
@@ -10,6 +11,7 @@ import com.spotifytracker.backend.spotify.stats.dto.TimelineResponseDto;
 import com.spotifytracker.backend.spotify.stats.dto.TopArtistDto;
 import com.spotifytracker.backend.spotify.stats.dto.TopGenreDto;
 import com.spotifytracker.backend.spotify.stats.dto.TopTrackDto;
+import com.spotifytracker.backend.spotify.stats.service.CalendarService;
 import com.spotifytracker.backend.spotify.stats.service.SpotifyStatsService;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -24,6 +26,7 @@ import org.springframework.web.bind.annotation.*;
 public class SpotifyStatsController {
 
   private final SpotifyStatsService statsService;
+  private final CalendarService calendarService;
 
   @GetMapping("/overview")
   public StatsOverviewDto getOverview(
@@ -76,5 +79,11 @@ public class SpotifyStatsController {
       @CurrentAccount UUID accountUuid,
       @RequestParam(defaultValue = "ALL_TIME") StatsPeriod period) {
     return statsService.getListeningByHour(accountUuid, period);
+  }
+
+  @GetMapping("/calendar")
+  public CalendarDto getCalendar(
+      @CurrentAccount UUID accountUuid, @RequestParam(required = false) Integer year) {
+    return calendarService.getCalendar(accountUuid, year);
   }
 }
