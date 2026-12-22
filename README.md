@@ -13,6 +13,7 @@ Spotify only gives apps your last 50 plays. This app syncs them every 30 minutes
 - **Habits** by day, week, month and hour
 - **Calendar** of the whole year, with current and longest streak
 - **Wrapped** for any month or year, as a 1080 × 1920 picture to download or share
+- **Demo** with made-up music, to look around without a Spotify account
 - **Automatic sync**, two themes and a layout that works on phones
 
 | Wrapped | Artist page, purple theme |
@@ -55,6 +56,7 @@ Some decisions behind it:
 - **Syncs cannot save a play twice.** Manual and scheduled syncs run one at a time, and a database constraint covers the rest.
 - **Comparisons are fair.** The last 7 days are compared with the 7 days before, up to the same time of day, so an unfinished today does not look like a drop.
 - **The Wrapped picture is drawn in the browser** on a canvas, so the server does not need to render images.
+- **The demo needs no server.** It answers the app's requests in the browser, so the same pages work as a static site.
 
 ## Run it
 
@@ -80,7 +82,7 @@ You need [Docker](https://www.docker.com/) and a Spotify account. Spotify requir
    docker compose --profile app up -d --build
    ```
 
-4. Open <http://localhost:5173> and connect Spotify.
+4. Open <http://localhost:5173> and connect Spotify, or select **Try the demo**. <http://localhost:5173/demo> opens the demo directly.
 
 The containers start again together with Docker, and the history stays in a Docker volume. Play times are saved in the `Europe/Belgrade` time zone; set the `TZ` environment variable before the first start to use another one.
 
@@ -113,6 +115,12 @@ The API documentation is at <http://localhost:8080/swagger-ui/index.html>.
 (cd backend/backend && mvn test)                # needs the database
 (cd frontend && npm run lint && npm run build)
 ```
+
+### Publish the demo
+
+The [Publish demo](.github/workflows/demo.yml) workflow puts a demo-only build on GitHub Pages whenever the frontend changes on `master`. It needs a public repository with **Settings > Pages > Source** set to **GitHub Actions**.
+
+The demo repeats the backend's statistics rules in [`frontend/src/demo/demoStats.ts`](frontend/src/demo/demoStats.ts), so change both together.
 
 ## Limitations
 
