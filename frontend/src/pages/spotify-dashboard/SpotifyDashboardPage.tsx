@@ -16,15 +16,18 @@ import { Highlights } from "features/spotify/components/Highlights/Highlights";
 import { HourlySection } from "features/spotify/components/HourlySection/HourlySection";
 import { OverviewCards } from "features/spotify/components/OverviewCards/OverviewCards";
 import { ProfileHeader } from "features/spotify/components/ProfileHeader/ProfileHeader";
+import { RecentlyPlayed } from "features/spotify/components/RecentlyPlayed/RecentlyPlayed";
 import { TimelineSection } from "features/spotify/components/Timeline/TimelineSection";
 import { TopArtists } from "features/spotify/components/TopArtists/TopArtists";
 import { TopTracks } from "features/spotify/components/TopTracks/TopTracks";
 import { useOverviewQuery } from "features/spotify/hooks/useOverviewQuery";
+import { useRecentPlaysQuery } from "features/spotify/hooks/useRecentPlaysQuery";
 import { useTopArtistsQuery } from "features/spotify/hooks/useTopArtistsQuery";
 import { useTopTracksQuery } from "features/spotify/hooks/useTopTracksQuery";
 import styles from "./SpotifyDashboardPage.module.scss";
 
 const TOP_LIMIT = 5;
+const RECENT_LIMIT = 20;
 
 export const SpotifyDashboardPage = () => {
   const account = useOutletContext<SpotifyAccountResponse>();
@@ -36,6 +39,8 @@ export const SpotifyDashboardPage = () => {
   const overview = useOverviewQuery(period);
   const topTracks = useTopTracksQuery(period, TOP_LIMIT);
   const topArtists = useTopArtistsQuery(period, TOP_LIMIT);
+
+  const recentPlays = useRecentPlaysQuery(RECENT_LIMIT);
 
   const changePeriod = (next: StatsPeriod) => {
     setPeriod(next);
@@ -84,6 +89,13 @@ export const SpotifyDashboardPage = () => {
             </div>
           </div>
         </section>
+
+        {!!recentPlays.data?.length && (
+          <section className={styles.section}>
+            <SectionLabel>Recently played</SectionLabel>
+            <RecentlyPlayed plays={recentPlays.data} />
+          </section>
+        )}
 
         <section className={styles.section}>
           <SectionLabel>Habits</SectionLabel>

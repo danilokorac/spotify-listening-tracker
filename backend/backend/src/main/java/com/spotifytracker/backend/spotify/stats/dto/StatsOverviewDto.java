@@ -6,5 +6,6 @@ public record StatsOverviewDto(
     long totalPlays,
     long uniqueArtists,
     long uniqueTracks,
-    long averageMinutesPerDay,
+    long activeDays,
+    long averageMinutesPerActiveDay,
     Double changePercent) {}

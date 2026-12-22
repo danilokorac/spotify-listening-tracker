@@ -73,8 +73,8 @@ export const OverviewCards = ({ overview, period }: Props) => {
     },
     {
       label: "Daily average",
-      value: formatMinutes(overview.averageMinutesPerDay),
-      detail: "per day",
+      value: formatMinutes(overview.averageMinutesPerActiveDay),
+      detail: `over ${overview.activeDays.toLocaleString()} ${overview.activeDays === 1 ? "day" : "days"} with music`,
       Icon: PiCalendarBold,
     },
   ];

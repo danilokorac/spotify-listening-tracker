@@ -1,39 +1,33 @@
 package com.spotifytracker.backend.spotify.stats.service;
 
-import com.spotifytracker.backend.spotify.artist.entity.SpotifyArtistMetadata;
-import com.spotifytracker.backend.spotify.artist.repository.SpotifyArtistMetadataRepository;
+import static com.spotifytracker.backend.spotify.stats.service.ListeningHistory.sumMs;
+import static com.spotifytracker.backend.spotify.stats.service.ListeningHistory.toMinutes;
+
 import com.spotifytracker.backend.spotify.artist.service.SpotifyArtistMetadataService;
 import com.spotifytracker.backend.spotify.playback.entity.PlayedTrack;
 import com.spotifytracker.backend.spotify.playback.repository.PlayedTrackRepository;
 import com.spotifytracker.backend.spotify.stats.dto.ListeningByHourResponseDto;
 import com.spotifytracker.backend.spotify.stats.dto.ListeningByHourSummaryDto;
 import com.spotifytracker.backend.spotify.stats.dto.ListeningHourPointDto;
+import com.spotifytracker.backend.spotify.stats.dto.RecentPlayDto;
 import com.spotifytracker.backend.spotify.stats.dto.StatsOverviewDto;
 import com.spotifytracker.backend.spotify.stats.dto.StatsPeriod;
 import com.spotifytracker.backend.spotify.stats.dto.TimelineGroupBy;
-import com.spotifytracker.backend.spotify.stats.dto.TimelinePointDto;
 import com.spotifytracker.backend.spotify.stats.dto.TimelineResponseDto;
-import com.spotifytracker.backend.spotify.stats.dto.TimelineSummaryDto;
 import com.spotifytracker.backend.spotify.stats.dto.TopArtistDto;
 import com.spotifytracker.backend.spotify.stats.dto.TopGenreDto;
 import com.spotifytracker.backend.spotify.stats.dto.TopTrackDto;
 import java.time.Clock;
-import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.temporal.ChronoUnit;
-import java.time.temporal.TemporalAdjusters;
-import java.time.temporal.WeekFields;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -41,160 +35,60 @@ import org.springframework.stereotype.Service;
 public class SpotifyStatsService {
 
   private final PlayedTrackRepository playedTrackRepository;
-  private final SpotifyArtistMetadataRepository spotifyArtistMetadataRepository;
+  private final ListeningHistory history;
+  private final TimelineCalculator timelineCalculator;
+  private final TopListCalculator topListCalculator;
   private final SpotifyArtistMetadataService spotifyArtistMetadataService;
   private final Clock clock;
 
   public StatsOverviewDto getOverview(UUID accountUuid, StatsPeriod period) {
-    List<PlayedTrack> tracks = findTracks(accountUuid, period);
+    List<PlayedTrack> tracks = history.findTracks(accountUuid, period);
     long totalMs = sumMs(tracks);
 
-    long days =
-        tracks.isEmpty()
-            ? 1
-            : ChronoUnit.DAYS.between(findStartDate(accountUuid, period), LocalDate.now(clock)) + 1;
+    long activeDays =
+        tracks.stream().map(track -> track.getPlayedAt().toLocalDate()).distinct().count();
 
     return new StatsOverviewDto(
         toMinutes(totalMs),
         tracks.size(),
         tracks.stream().map(PlayedTrack::getArtistName).distinct().count(),
         tracks.stream().map(PlayedTrack::getSpotifyTrackId).distinct().count(),
-        toMinutes(totalMs / days),
+        activeDays,
+        toMinutes(totalMs / Math.max(1, activeDays)),
         calculateChangePercent(accountUuid, period, totalMs));
   }
 
   public List<TopTrackDto> getTopTracks(UUID accountUuid, StatsPeriod period, int limit) {
-    Map<String, List<PlayedTrack>> groupedByTrack =
-        findTracks(accountUuid, period).stream()
-            .collect(Collectors.groupingBy(PlayedTrack::getSpotifyTrackId));
-
-    return groupedByTrack.values().stream()
-        .map(
-            trackGroup -> {
-              PlayedTrack first = trackGroup.getFirst();
-              String imageUrl =
-                  trackGroup.stream()
-                      .map(PlayedTrack::getAlbumImageUrl)
-                      .filter(url -> url != null && !url.isBlank())
-                      .findFirst()
-                      .orElse(null);
-
-              return new TopTrackDto(
-                  first.getSpotifyTrackId(),
-                  first.getTrackName(),
-                  first.getArtistName(),
-                  imageUrl,
-                  trackGroup.size(),
-                  toMinutes(sumMs(trackGroup)));
-            })
-        .sorted(
-            Comparator.comparingLong(TopTrackDto::playCount)
-                .reversed()
-                .thenComparing(Comparator.comparingLong(TopTrackDto::totalMinutes).reversed())
-                .thenComparing(TopTrackDto::trackName))
-        .limit(limit)
-        .toList();
+    return topListCalculator.topTracks(history.findTracks(accountUuid, period), limit);
   }
 
   public List<TopArtistDto> getTopArtists(UUID accountUuid, StatsPeriod period, int limit) {
-    List<PlayedTrack> tracks = findTracks(accountUuid, period);
+    return topListCalculator.topArtists(history.findTracks(accountUuid, period), limit);
+  }
 
-    Map<String, String> artistIds =
-        tracks.stream()
-            .filter(track -> track.getSpotifyArtistId() != null)
-            .collect(
-                Collectors.toMap(
-                    PlayedTrack::getArtistName,
-                    PlayedTrack::getSpotifyArtistId,
-                    (first, second) -> first));
-
-    List<TopArtistDto> topArtists =
-        tracks.stream().collect(Collectors.groupingBy(PlayedTrack::getArtistName)).entrySet().stream()
-            .map(
-                entry ->
-                    new TopArtistDto(
-                        entry.getKey(),
-                        null,
-                        entry.getValue().size(),
-                        toMinutes(sumMs(entry.getValue()))))
-            .sorted(
-                Comparator.comparingLong(TopArtistDto::playCount)
-                    .reversed()
-                    .thenComparing(Comparator.comparingLong(TopArtistDto::totalMinutes).reversed())
-                    .thenComparing(TopArtistDto::artistName))
-            .limit(limit)
-            .toList();
-
-    List<String> topArtistIds =
-        topArtists.stream()
-            .map(artist -> artistIds.get(artist.artistName()))
-            .filter(Objects::nonNull)
-            .toList();
-
-    Map<String, String> imagesById =
-        spotifyArtistMetadataRepository.findAllBySpotifyArtistIdIn(topArtistIds).stream()
-            .filter(metadata -> metadata.getImageUrl() != null && !metadata.getImageUrl().isBlank())
-            .collect(
-                Collectors.toMap(
-                    SpotifyArtistMetadata::getSpotifyArtistId, SpotifyArtistMetadata::getImageUrl));
-
-    return topArtists.stream()
+  public List<RecentPlayDto> getRecentPlays(UUID accountUuid, int limit) {
+    return playedTrackRepository
+        .findAllBySpotifyAccountUuidOrderByPlayedAtDesc(accountUuid, Limit.of(limit))
+        .stream()
         .map(
-            artist -> {
-              String artistId = artistIds.get(artist.artistName());
-              return new TopArtistDto(
-                  artist.artistName(),
-                  artistId != null ? imagesById.get(artistId) : null,
-                  artist.playCount(),
-                  artist.totalMinutes());
-            })
+            play ->
+                new RecentPlayDto(
+                    play.getSpotifyTrackId(),
+                    play.getTrackName(),
+                    play.getArtistName(),
+                    play.getAlbumImageUrl(),
+                    play.getPlayedAt()))
         .toList();
   }
 
   public TimelineResponseDto getTimeline(
       UUID accountUuid, StatsPeriod period, TimelineGroupBy groupBy) {
-    List<PlayedTrack> tracks = findTracks(accountUuid, period);
-
-    if (tracks.isEmpty()) {
-      return new TimelineResponseDto(List.of(), new TimelineSummaryDto(0, 0, null, 0));
-    }
-
-    Map<LocalDate, List<PlayedTrack>> grouped =
-        tracks.stream()
-            .collect(
-                Collectors.groupingBy(
-                    track -> startOfGroup(track.getPlayedAt().toLocalDate(), groupBy)));
-
-    long maxMinutes =
-        grouped.values().stream().mapToLong(group -> toMinutes(sumMs(group))).max().orElse(0);
-
-    // Walk the calendar rather than the data, so that silent days show up as zero.
-    List<TimelinePointDto> points = new ArrayList<>();
-    LocalDate last = LocalDate.now(clock);
-    for (LocalDate date = startOfGroup(findStartDate(accountUuid, period), groupBy);
-        !date.isAfter(last);
-        date = nextGroup(date, groupBy)) {
-      List<PlayedTrack> group = grouped.getOrDefault(date, List.of());
-      long minutes = toMinutes(sumMs(group));
-      points.add(
-          new TimelinePointDto(
-              buildTimelineLabel(date, groupBy),
-              minutes,
-              group.size(),
-              maxMinutes > 0 && minutes == maxMinutes));
-    }
-
-    long totalMs = sumMs(tracks);
-    TimelinePointDto best =
-        points.stream().filter(TimelinePointDto::peak).findFirst().orElse(null);
-
-    return new TimelineResponseDto(
-        points,
-        new TimelineSummaryDto(
-            toMinutes(totalMs),
-            toMinutes(totalMs / Math.max(1, points.size())),
-            best != null ? best.label() : null,
-            best != null ? best.totalMinutes() : 0));
+    LocalDate start =
+        history
+            .findFirstPlayedAt(accountUuid)
+            .map(first -> history.startDate(period, first))
+            .orElseGet(history::today);
+    return timelineCalculator.calculate(history.findTracks(accountUuid, period), start, groupBy);
   }
 
   public List<TopGenreDto> getTopGenres(UUID accountUuid, int limit) {
@@ -238,7 +132,7 @@ public class SpotifyStatsService {
   }
 
   public ListeningByHourResponseDto getListeningByHour(UUID accountUuid, StatsPeriod period) {
-    List<PlayedTrack> tracks = findTracks(accountUuid, period);
+    List<PlayedTrack> tracks = history.findTracks(accountUuid, period);
 
     Map<Integer, HourAggregate> hourMap = new HashMap<>();
 
@@ -317,37 +211,6 @@ public class SpotifyStatsService {
     return String.format("%02d:00", hour);
   }
 
-  private List<PlayedTrack> findTracks(UUID accountUuid, StatsPeriod period) {
-    if (period.days() == null) {
-      return playedTrackRepository.findAllBySpotifyAccountUuidOrderByPlayedAtDesc(accountUuid);
-    }
-
-    return playedTrackRepository
-        .findAllBySpotifyAccountUuidAndPlayedAtGreaterThanEqualOrderByPlayedAtDesc(
-            accountUuid, startOfWindow(period).atStartOfDay());
-  }
-
-  private LocalDate startOfWindow(StatsPeriod period) {
-    return LocalDate.now(clock).minusDays(period.days() - 1L);
-  }
-
-  /** First day of the period, but never earlier than the first tracked play. */
-  private LocalDate findStartDate(UUID accountUuid, StatsPeriod period) {
-    LocalDate firstTracked =
-        findFirstPlayedAt(accountUuid).map(LocalDateTime::toLocalDate).orElse(LocalDate.now(clock));
-
-    if (period.days() == null || firstTracked.isAfter(startOfWindow(period))) {
-      return firstTracked;
-    }
-    return startOfWindow(period);
-  }
-
-  private Optional<LocalDateTime> findFirstPlayedAt(UUID accountUuid) {
-    return playedTrackRepository
-        .findFirstBySpotifyAccountUuidOrderByPlayedAtAsc(accountUuid)
-        .map(PlayedTrack::getPlayedAt);
-  }
-
   /** Both windows end at the same time of day, so an unfinished today does not look like a drop. */
   private Double calculateChangePercent(UUID accountUuid, StatsPeriod period, long currentMs) {
     if (period.days() == null) {
@@ -355,11 +218,12 @@ public class SpotifyStatsService {
     }
 
     LocalDateTime previousFrom =
-        startOfWindow(period).minusDays(period.days()).atStartOfDay();
+        history.startOfWindow(period).minusDays(period.days()).atStartOfDay();
     LocalDateTime previousTo = LocalDateTime.now(clock).minusDays(period.days());
 
     boolean fullyTracked =
-        findFirstPlayedAt(accountUuid)
+        history
+            .findFirstPlayedAt(accountUuid)
             .map(first -> !first.toLocalDate().isAfter(previousFrom.toLocalDate()))
             .orElse(false);
     if (!fullyTracked) {
@@ -367,51 +231,12 @@ public class SpotifyStatsService {
     }
 
     long previousMs =
-        playedTrackRepository
-            .findAllBySpotifyAccountUuidAndPlayedAtGreaterThanEqualOrderByPlayedAtDesc(
-                accountUuid, previousFrom)
-            .stream()
+        history.findSince(accountUuid, previousFrom).stream()
             .filter(track -> track.getPlayedAt().isBefore(previousTo))
             .mapToLong(PlayedTrack::getDurationMs)
             .sum();
 
     return previousMs > 0 ? (currentMs - previousMs) * 100.0 / previousMs : null;
-  }
-
-  private static long sumMs(List<PlayedTrack> tracks) {
-    return tracks.stream().mapToLong(PlayedTrack::getDurationMs).sum();
-  }
-
-  private static long toMinutes(long ms) {
-    return ms / 1000 / 60;
-  }
-
-  private LocalDate startOfGroup(LocalDate date, TimelineGroupBy groupBy) {
-    return switch (groupBy) {
-      case DAY -> date;
-      case WEEK -> date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
-      case MONTH -> date.withDayOfMonth(1);
-    };
-  }
-
-  private LocalDate nextGroup(LocalDate date, TimelineGroupBy groupBy) {
-    return switch (groupBy) {
-      case DAY -> date.plusDays(1);
-      case WEEK -> date.plusWeeks(1);
-      case MONTH -> date.plusMonths(1);
-    };
-  }
-
-  private String buildTimelineLabel(LocalDate date, TimelineGroupBy groupBy) {
-    return switch (groupBy) {
-      case DAY -> date.toString();
-      case WEEK -> {
-        int week = date.get(WeekFields.ISO.weekOfWeekBasedYear());
-        int year = date.get(WeekFields.ISO.weekBasedYear());
-        yield year + "-W" + String.format("%02d", week);
-      }
-      case MONTH -> date.getYear() + "-" + String.format("%02d", date.getMonthValue());
-    };
   }
 
   private static class HourAggregate {

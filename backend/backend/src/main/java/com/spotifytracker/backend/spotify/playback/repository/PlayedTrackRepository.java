@@ -18,6 +18,9 @@ public interface PlayedTrackRepository extends JpaRepository<PlayedTrack, UUID> 
 
   List<PlayedTrack> findAllBySpotifyAccountUuidOrderByPlayedAtDesc(UUID spotifyAccountUuid);
 
+  List<PlayedTrack> findAllBySpotifyAccountUuidOrderByPlayedAtDesc(
+      UUID spotifyAccountUuid, Limit limit);
+
   List<PlayedTrack> findAllBySpotifyAccountUuidAndPlayedAtGreaterThanEqualOrderByPlayedAtDesc(
       UUID spotifyAccountUuid, LocalDateTime from);
 

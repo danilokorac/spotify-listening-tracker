@@ -48,7 +48,7 @@ export const TimelineSection = ({
           <h3>Listening timeline</h3>
           <p>
             {formatMinutes(data.summary.averageMinutes)} on average per{" "}
-            {shownGroupBy.toLowerCase()}
+            {shownGroupBy.toLowerCase()} with music
           </p>
         </div>
         {options.length > 1 && (

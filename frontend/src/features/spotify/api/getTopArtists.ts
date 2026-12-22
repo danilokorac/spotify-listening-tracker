@@ -2,6 +2,7 @@ import { api } from "api/client";
 import type { StatsPeriod } from "./statsPeriod";
 
 export interface TopArtistResponse {
+  spotifyArtistId: string | null;
   artistName: string;
   imageUrl: string | null;
   playCount: number;

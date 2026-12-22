@@ -6,7 +6,8 @@ export interface OverviewResponse {
   totalPlays: number;
   uniqueArtists: number;
   uniqueTracks: number;
-  averageMinutesPerDay: number;
+  activeDays: number;
+  averageMinutesPerActiveDay: number;
   changePercent: number | null;
 }
 

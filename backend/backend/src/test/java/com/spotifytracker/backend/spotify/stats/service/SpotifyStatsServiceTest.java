@@ -29,12 +29,15 @@ class SpotifyStatsServiceTest {
   private static final LocalDateTime NOW = LocalDateTime.of(2026, 1, 14, 12, 0);
 
   private final PlayedTrackRepository repository = mock(PlayedTrackRepository.class);
+  private final Clock clock = Clock.fixed(NOW.toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
   private final SpotifyStatsService service =
       new SpotifyStatsService(
           repository,
-          mock(SpotifyArtistMetadataRepository.class),
+          new ListeningHistory(repository, clock),
+          new TimelineCalculator(clock),
+          new TopListCalculator(mock(SpotifyArtistMetadataRepository.class)),
           mock(SpotifyArtistMetadataService.class),
-          Clock.fixed(NOW.toInstant(ZoneOffset.UTC), ZoneOffset.UTC));
+          clock);
 
   @Test
   void timelineIncludesDaysWithoutPlays() {
@@ -81,6 +84,18 @@ class SpotifyStatsServiceTest {
     givenPlays(play(NOW.minusDays(8), 100), play(NOW, 100));
 
     assertThat(service.getOverview(ACCOUNT, StatsPeriod.LAST_7_DAYS).changePercent()).isNull();
+  }
+
+  @Test
+  void averagesOnlyCountDaysWithPlays() {
+    givenPlays(play(NOW.minusDays(100), 600), play(NOW, 1200));
+
+    var overview = service.getOverview(ACCOUNT, StatsPeriod.ALL_TIME);
+    var timeline = service.getTimeline(ACCOUNT, StatsPeriod.ALL_TIME, TimelineGroupBy.WEEK);
+
+    assertThat(overview.activeDays()).isEqualTo(2);
+    assertThat(overview.averageMinutesPerActiveDay()).isEqualTo(15);
+    assertThat(timeline.summary().averageMinutes()).isEqualTo(15);
   }
 
   @Test

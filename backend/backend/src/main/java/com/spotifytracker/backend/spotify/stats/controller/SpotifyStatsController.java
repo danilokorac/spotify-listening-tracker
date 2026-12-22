@@ -2,6 +2,7 @@ package com.spotifytracker.backend.spotify.stats.controller;
 
 import com.spotifytracker.backend.session.CurrentAccount;
 import com.spotifytracker.backend.spotify.stats.dto.ListeningByHourResponseDto;
+import com.spotifytracker.backend.spotify.stats.dto.RecentPlayDto;
 import com.spotifytracker.backend.spotify.stats.dto.StatsOverviewDto;
 import com.spotifytracker.backend.spotify.stats.dto.StatsPeriod;
 import com.spotifytracker.backend.spotify.stats.dto.TimelineGroupBy;
@@ -10,6 +11,8 @@ import com.spotifytracker.backend.spotify.stats.dto.TopArtistDto;
 import com.spotifytracker.backend.spotify.stats.dto.TopGenreDto;
 import com.spotifytracker.backend.spotify.stats.dto.TopTrackDto;
 import com.spotifytracker.backend.spotify.stats.service.SpotifyStatsService;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -33,7 +36,7 @@ public class SpotifyStatsController {
   public List<TopTrackDto> getTopTracks(
       @CurrentAccount UUID accountUuid,
       @RequestParam(defaultValue = "ALL_TIME") StatsPeriod period,
-      @RequestParam(defaultValue = "10") int limit) {
+      @RequestParam(defaultValue = "10") @Min(1) @Max(200) int limit) {
     return statsService.getTopTracks(accountUuid, period, limit);
   }
 
@@ -41,8 +44,15 @@ public class SpotifyStatsController {
   public List<TopArtistDto> getTopArtists(
       @CurrentAccount UUID accountUuid,
       @RequestParam(defaultValue = "ALL_TIME") StatsPeriod period,
-      @RequestParam(defaultValue = "10") int limit) {
+      @RequestParam(defaultValue = "10") @Min(1) @Max(200) int limit) {
     return statsService.getTopArtists(accountUuid, period, limit);
+  }
+
+  @GetMapping("/recent")
+  public List<RecentPlayDto> getRecentPlays(
+      @CurrentAccount UUID accountUuid,
+      @RequestParam(defaultValue = "20") @Min(1) @Max(50) int limit) {
+    return statsService.getRecentPlays(accountUuid, limit);
   }
 
   @GetMapping("/timeline")
@@ -57,7 +67,7 @@ public class SpotifyStatsController {
   // is deprecated/unreliable for many artists in the Web API.
   @GetMapping("/top-genres")
   public List<TopGenreDto> getTopGenres(
-      @CurrentAccount UUID accountUuid, @RequestParam(defaultValue = "10") int limit) {
+      @CurrentAccount UUID accountUuid, @RequestParam(defaultValue = "10") @Min(1) @Max(200) int limit) {
     return statsService.getTopGenres(accountUuid, limit);
   }
 
